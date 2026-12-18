@@ -1,0 +1,88 @@
+# ============================================================
+# Secrets and credentials. NEVER commit these.
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.kdbx
+id_rsa*
+id_ed25519*
+*.ppk
+credentials
+credentials.json
+credentials.csv
+*credentials*.csv
+*_accessKeys.csv
+secrets.*
+*secret*.json
+*.tfvars
+!example.tfvars
+okta.yaml
+.okta/
+.aws/
+.netrc
+token*.txt
+*.token
+
+# Real exports that may contain personal data or access listings
+# (commit only generated sample data under data/sample/)
+exports/
+evidence/
+reports/output/
+*.sqlite
+*.sqlite3
+*.db
+data/generated/
+credential-report*.csv
+
+# Terraform state can contain secrets
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# AWS Lambda build artifacts
+*.zip
+package/
+.aws-sam/
+
+# ============================================================
+# Docker / midPoint local volumes
+# ============================================================
+05-midpoint-iga/volumes/
+**/docker-data/
+
+# ============================================================
+# Editors and OS
+# ============================================================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings (may contain local paths/permissions)
+.claude/settings.local.json
