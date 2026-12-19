@@ -82,9 +82,22 @@ Scripts should never run as your personal super admin.
 1. Install VirtualBox on your host: `sudo apt install virtualbox` (Ubuntu host) or download it from [virtualbox.org](https://www.virtualbox.org/wiki/Downloads).
 2. Download the **Ubuntu Server 26.04.1 LTS** ISO from [ubuntu.com/download/server](https://ubuntu.com/download/server).
 3. In VirtualBox, **New** → name `iam-lab`, type Linux, Ubuntu (64-bit), select the ISO.
-4. Hardware: **4 vCPU, 8192 MB RAM**. Disk: **50 GB**, dynamically allocated.
-5. Network: **NAT** with a port-forwarding rule host `2222` → guest `22` (for SSH). Add more rules later for web UIs (for example host `8080` → guest `8080` for midPoint).
-6. Start the VM and install Ubuntu Server. Choose **Install OpenSSH server** when asked. Create a user named `labadmin`.
+4. **Set up the VM's username and password.** Because you picked an ISO, VirtualBox offers an *unattended install* and asks for an account. Fill it in:
+
+   | Field | Value |
+   |-------|-------|
+   | Username | `labadmin` |
+   | Password / Repeat password | A strong password you choose. Save it in your password manager. Don't reuse a real password, and never put it in the repo |
+   | Hostname | `iam-lab` |
+   | Domain name | leave the default (`myguest.virtualbox.org`) |
+   | Guest Additions | leave unticked (not needed on a server VM) |
+
+   If you leave the defaults, VirtualBox creates a user `vboxuser` with the password `changeme`. Change those, because a known default password is exactly the kind of weak, unmanaged account Project 4 looks for.
+
+   > **Prefer the manual installer?** Tick **Skip Unattended Installation** instead. Then, in step 7, the Ubuntu installer's *Profile setup* screen asks for the same details: your name, server name `iam-lab`, username `labadmin` and a password.
+5. Hardware: **4 vCPU, 8192 MB RAM**. Disk: **50 GB**, dynamically allocated.
+6. Network: **NAT** with a port-forwarding rule host `2222` → guest `22` (for SSH). Add more rules later for web UIs (for example host `8080` → guest `8080` for midPoint).
+7. Start the VM and let Ubuntu Server install. On the manual installer, choose **Install OpenSSH server** when asked. After an unattended install, log in at the VM console as `labadmin` and run `sudo apt update && sudo apt -y install openssh-server`.
 
 **Check it worked:** from your host, `ssh -p 2222 labadmin@127.0.0.1` logs you in.
 
@@ -160,6 +173,7 @@ On GitHub, open your repo's **Settings → Code security** and turn on **Secret 
 | Problem | Likely cause | Fix |
 |---------|--------------|-----|
 | VM won't start: "VT-x is disabled" | Virtualization is off in BIOS/UEFI | Enable Intel VT-x or AMD-V in your firmware settings |
+| Login fails with your new password after an unattended install | The wizard's defaults were kept | Try `vboxuser` / `changeme`, then set your own with `passwd` |
 | `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | No port-forward rule, or SSH not installed | Add the NAT rule; `sudo apt install openssh-server` on the VM |
 | `permission denied ... docker.sock` | Your user isn't in the `docker` group yet | `sudo usermod -aG docker $USER`, then log out and in |
 | `aws configure sso` can't open a browser | Server VM has no browser | Copy the URL and code it prints into a browser on your host |
