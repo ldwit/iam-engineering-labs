@@ -80,7 +80,7 @@ Scripts should never run as your personal super admin.
 ### 3.1 Create the VM
 
 1. Install VirtualBox on your host: `sudo apt install virtualbox` (Ubuntu host) or download it from [virtualbox.org](https://www.virtualbox.org/wiki/Downloads).
-2. Download the **Ubuntu Server 24.04 LTS** ISO from [ubuntu.com/download/server](https://ubuntu.com/download/server).
+2. Download the **Ubuntu Server 26.04.1 LTS** ISO from [ubuntu.com/download/server](https://ubuntu.com/download/server).
 3. In VirtualBox, **New** → name `iam-lab`, type Linux, Ubuntu (64-bit), select the ISO.
 4. Hardware: **4 vCPU, 8192 MB RAM**. Disk: **50 GB**, dynamically allocated.
 5. Network: **NAT** with a port-forwarding rule host `2222` → guest `22` (for SSH). Add more rules later for web UIs (for example host `8080` → guest `8080` for midPoint).
@@ -111,7 +111,7 @@ unzip awscliv2.zip && sudo ./aws/install
 **Check it worked:**
 
 ```bash
-python3 --version     # Python 3.12.x
+python3 --version     # Python 3.x (the version that ships with Ubuntu 26.04)
 docker run --rm hello-world   # prints "Hello from Docker!"
 aws --version         # aws-cli/2.x
 ```
