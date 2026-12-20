@@ -94,14 +94,73 @@ Scripts should never run as your personal super admin.
 
    If you leave the defaults, VirtualBox creates a user `vboxuser` with the password `changeme`. Change those, because a known default password is exactly the kind of weak, unmanaged account Project 4 looks for.
 
-   > **Prefer the manual installer?** Tick **Skip Unattended Installation** instead. Then, in step 7, the Ubuntu installer's *Profile setup* screen asks for the same details: your name, server name `iam-lab`, username `labadmin` and a password.
-5. Hardware: **4 vCPU, 8192 MB RAM**. Disk: **50 GB**, dynamically allocated.
-6. Network: **NAT** with a port-forwarding rule host `2222` → guest `22` (for SSH). Add more rules later for web UIs (for example host `8080` → guest `8080` for midPoint).
-7. Start the VM and let Ubuntu Server install. On the manual installer, choose **Install OpenSSH server** when asked. After an unattended install, log in at the VM console as `labadmin` and run `sudo apt update && sudo apt -y install openssh-server`.
+   > **Prefer the manual installer?** Tick **Skip Unattended Installation** instead. Then, when the VM boots, the Ubuntu installer's *Profile setup* screen asks for the same details: your name, server name `iam-lab`, username `labadmin` and a password.
+5. Hardware: **4 vCPU, 8192 MB RAM**. Disk: **50 GB**, dynamically allocated. Click **Finish**. The install may start right away; let it run while you do 3.2.
 
-**Check it worked:** from your host, `ssh -p 2222 labadmin@127.0.0.1` logs you in.
+**Check it worked:** the `iam-lab` VM appears in the VirtualBox Manager list.
 
-### 3.2 Install the tools
+### 3.2 Forward a port so you can SSH in
+
+The VM uses VirtualBox's default **NAT** network, which hides it behind your computer. A *port-forwarding rule* lets you reach it: connecting to port `2222` on your computer reaches port `22` (SSH) on the VM. The New VM wizard doesn't show this, so you add it afterwards in Settings. You can do it while the VM is running.
+
+1. In VirtualBox Manager, select `iam-lab` and click **Settings**.
+2. If you see a **Basic / Expert** switch at the top of the window (VirtualBox 7.1 and later), choose **Expert**. Otherwise the Advanced options below are hidden.
+3. Open **Network → Adapter 1**. Check **Enable Network Adapter** is ticked and **Attached to** is **NAT**.
+4. Expand **Advanced** and click **Port Forwarding**.
+5. Click the **+** icon on the right and fill in the new row:
+
+   | Name | Protocol | Host IP | Host Port | Guest IP | Guest Port |
+   |------|----------|---------|-----------|----------|------------|
+   | `ssh` | TCP | `127.0.0.1` | `2222` | *(blank)* | `22` |
+
+6. Click **OK**, then **OK** again to save.
+
+> **Security: always set Host IP to `127.0.0.1`.** If Host IP is blank, VirtualBox listens on every network interface of your computer, so anyone on the same Wi-Fi or LAN could reach the VM's SSH login. `127.0.0.1` means only your own computer can connect. Use it for every rule you add later too, for example `midpoint`, TCP, `127.0.0.1`, host `8080` → guest `8080` in Project 5.
+
+**Check it worked:** the rule is listed in the Port Forwarding window with Host IP `127.0.0.1`.
+
+### 3.3 Install and start the SSH server
+
+The unattended install doesn't install an SSH server, and it doesn't ask you about one, so add it yourself. (If you used the manual installer and ticked **Install OpenSSH server**, it's already there, but these commands are safe to run anyway.)
+
+1. When the install finishes, log in at the VM's console window as `labadmin` with the password from step 3.1.4.
+2. Run:
+
+   ```bash
+   sudo apt update
+   sudo apt -y install openssh-server
+   sudo systemctl enable --now ssh
+   systemctl status ssh --no-pager    # look for "active (running)" or "active (listening)"
+   ```
+
+3. From a terminal on your **host** computer (not the VM), connect:
+
+   ```bash
+   ssh -p 2222 labadmin@127.0.0.1
+   ```
+
+   The first time, type `yes` to trust the VM's key, then enter your password.
+
+**Check it worked:** your prompt changes to `labadmin@iam-lab:~$`. From now on you can work over SSH, which makes copy and paste easy.
+
+#### Optional but recommended: use an SSH key and turn off password login
+
+A key is stronger than a password and can't be guessed.
+
+```bash
+# On your HOST computer
+ssh-keygen -t ed25519 -C "iam-lab"            # press Enter for the default path; set a passphrase
+ssh-copy-id -p 2222 labadmin@127.0.0.1         # enter the VM password one last time
+ssh -p 2222 labadmin@127.0.0.1                 # should log in without the VM password
+
+# Then, ON THE VM, turn off password logins for SSH
+echo "PasswordAuthentication no" | sudo tee /etc/ssh/sshd_config.d/99-iam-lab.conf
+sudo systemctl restart ssh
+```
+
+Test with a **second** terminal before closing the first, so a mistake can't lock you out. If it does, log in at the VM console and delete `/etc/ssh/sshd_config.d/99-iam-lab.conf`. Never commit your private key (`~/.ssh/id_ed25519`) to any repo.
+
+### 3.4 Install the tools
 
 On the VM:
 
@@ -129,7 +188,7 @@ docker run --rm hello-world   # prints "Hello from Docker!"
 aws --version         # aws-cli/2.x
 ```
 
-### 3.3 Connect the AWS CLI with SSO (no static keys)
+### 3.5 Connect the AWS CLI with SSO (no static keys)
 
 ```bash
 aws configure sso --profile iam-lab
@@ -140,7 +199,7 @@ aws sts get-caller-identity --profile iam-lab
 
 **Check it worked:** the last command prints your account ID and an `AWSReservedSSO_...` role ARN.
 
-### 3.4 Take a snapshot
+### 3.6 Take a snapshot
 
 In VirtualBox: **Machine → Take Snapshot**, name it `clean-setup`. If you break something later, restore it.
 
@@ -174,7 +233,7 @@ On GitHub, open your repo's **Settings → Code security** and turn on **Secret 
 |---------|--------------|-----|
 | VM won't start: "VT-x is disabled" | Virtualization is off in BIOS/UEFI | Enable Intel VT-x or AMD-V in your firmware settings |
 | Login fails with your new password after an unattended install | The wizard's defaults were kept | Try `vboxuser` / `changeme`, then set your own with `passwd` |
-| `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | No port-forward rule, or SSH not installed | Add the NAT rule; `sudo apt install openssh-server` on the VM |
+| `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | No port-forward rule, or SSH server not installed/running | Check the rule in step 3.2; run step 3.3 on the VM |
 | `permission denied ... docker.sock` | Your user isn't in the `docker` group yet | `sudo usermod -aG docker $USER`, then log out and in |
 | `aws configure sso` can't open a browser | Server VM has no browser | Copy the URL and code it prints into a browser on your host |
 | Okta API returns `403` | Token's admin role is too limited | Check the admin role of `svc-iam-automation` |
