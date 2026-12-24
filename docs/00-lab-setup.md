@@ -10,7 +10,7 @@ By the end of this guide you will have:
 - [ ] A free Okta Integrator tenant with a dedicated automation admin and API token
 - [ ] An Ubuntu Server VM in VirtualBox (4 vCPU, 8 GB RAM, 50 GB disk) with Docker, Python and Git
 - [ ] This repo cloned on the VM, with a `.env` file that git ignores
-- [ ] A fake HR file of 50 to 100 employees
+- [ ] A fake HR file of 50 to 100 employees, and a way to simulate HR changes
 
 Do the steps **in order**. The AWS budget alert comes first on purpose.
 
@@ -223,7 +223,111 @@ On GitHub, open your repo's **Settings → Code security** and turn on **Secret 
 
 ## Step 5: Generate fake HR data
 
-*Coming soon: `data/generate_hr.py` creates 50 to 100 fake employees (employee ID, name, department, title, manager, status, start and end dates) as `data/sample/hr.csv`.* See [data/README.md](../data/README.md).
+Every IAM program starts from a **source of truth**: the HR system that says who works here, in which department, for which manager, and whether they still work here. Okta should follow HR, never the other way round. In this lab, a CSV file plays the part of the HR system (Workday or BambooHR at a real company).
+
+The script `data/generate_hr.py` creates that file. It only uses Python's standard library, so there is nothing to install. All the people it creates are **fake**, and every email ends in `@iamlab.example`, a reserved domain that can't reach a real mailbox.
+
+### 5.1 Look at the sample file
+
+The repo already includes a sample of 75 employees, so everyone following the lab starts from the same data. On the VM, from the repo folder:
+
+```bash
+cd ~/iam-engineering-labs
+head -5 data/sample/hr.csv
+```
+
+Expected output (the first lines):
+
+```
+employee_id,first_name,last_name,email,department,title,manager_id,status,start_date,end_date
+E1000,Blake,Rossi,blake.rossi@iamlab.example,Executive,Chief Executive Officer,,active,2019-06-13,
+E1001,Omar,Ibrahim,omar.ibrahim@iamlab.example,Engineering,VP of Engineering,E1000,active,2023-01-30,
+E1002,Samir,Johnson,samir.johnson@iamlab.example,Security,Director of Security,E1000,active,2023-11-18,
+E1003,Luis,Chen,luis.chen@iamlab.example,IT,Director of IT,E1000,active,2023-12-19,
+```
+
+What the columns mean:
+
+| Column | Meaning | Why IAM cares |
+|--------|---------|---------------|
+| `employee_id` | Unique, never reused (E1000, E1001...) | The stable key that links HR, Okta and AWS. Emails change; IDs don't |
+| `first_name`, `last_name`, `email` | The person's name and work email | Become the Okta profile and username |
+| `department` | Engineering, Security, Finance... | Drives **birthright access** (Project 1 puts people in a department group) |
+| `title` | Job title | Can drive finer-grained roles |
+| `manager_id` | The manager's `employee_id` | Managers approve access and review it (Project 3) |
+| `status` | `active`, `leave_of_absence` or `terminated` | `terminated` must trigger deprovisioning |
+| `start_date`, `end_date` | When they joined and left | `end_date` is set only for `terminated` |
+
+The company has a CEO, one head per department reporting to the CEO, and staff reporting to their department head. A few people are already terminated or on leave, so later projects have something to find.
+
+### 5.2 Check the file is consistent
+
+```bash
+python3 data/generate_hr.py validate
+```
+
+Expected output:
+
+```
+75 employees (67 active, 1 leave_of_absence, 7 terminated): OK
+```
+
+`validate` checks for duplicate IDs or emails, unknown statuses, terminated people without an end date, and managers who don't exist or have left. Bad HR data is a real cause of access problems, and Project 1 relies on these checks.
+
+### 5.3 (Optional) Make your own file
+
+Want a different company size? Generate a new file. The same `--seed` always gives the same people, so you can recreate a file exactly.
+
+```bash
+python3 data/generate_hr.py generate --count 100 --seed 7 --force
+```
+
+Expected output (numbers vary with the seed):
+
+```
+Wrote 100 employees (90 active, 5 leave_of_absence, 5 terminated) to /home/labadmin/iam-engineering-labs/data/sample/hr.csv
+```
+
+`--force` is needed because the file already exists; the script won't overwrite it otherwise.
+
+### 5.4 Simulate joiners, movers and leavers
+
+Real HR data changes every day. `simulate` changes the file the way HR would: new hires (**joiners**), department changes (**movers**) and departures (**leavers**). You'll use this in Project 1 to give the automation something to do.
+
+```bash
+python3 data/generate_hr.py simulate --joiners 3 --movers 2 --leavers 2
+```
+
+Expected output (names and IDs will differ, because changes are random each run):
+
+```
+leaver  E1027  omar.ibrahim2@iamlab.example terminated
+leaver  E1052  samir.reyes2@iamlab.example terminated
+mover   E1050  Engineering / Data Engineer -> People / People Operations Specialist
+mover   E1018  Sales / Sales Development Rep -> Legal / Paralegal
+joiner  E1075  emeka.quintero@iamlab.example in Engineering
+joiner  E1076  valentina.fischer@iamlab.example in Finance
+joiner  E1077  emeka.zielinski@iamlab.example in Legal
+Wrote 78 employees (68 active, 1 leave_of_absence, 9 terminated) to /home/labadmin/iam-engineering-labs/data/sample/hr.csv
+```
+
+See exactly what changed, line by line, with git:
+
+```bash
+git diff data/sample/hr.csv
+```
+
+To go back to the original sample at any time:
+
+```bash
+git checkout data/sample/hr.csv
+```
+
+**Check it worked:** `python3 data/generate_hr.py validate` still prints `OK`, and `git diff` shows the joiner, mover and leaver changes.
+
+> **Why this matters:** Movers are the riskiest of the three. A leaver gets turned off and a joiner gets birthright access, but a mover often keeps their old access *and* gets new access. That's **access creep**, and Project 1 will remove the old access as well as adding the new.
+
+Run `python3 data/generate_hr.py --help` (or `generate --help`, `simulate --help`) to see every option. More detail is in [data/README.md](../data/README.md).
 
 ---
 
@@ -236,6 +340,8 @@ On GitHub, open your repo's **Settings → Code security** and turn on **Secret 
 | `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | No port-forward rule, or SSH server not installed/running | Check the rule in step 3.2; run step 3.3 on the VM |
 | `permission denied ... docker.sock` | Your user isn't in the `docker` group yet | `sudo usermod -aG docker $USER`, then log out and in |
 | `aws configure sso` can't open a browser | Server VM has no browser | Copy the URL and code it prints into a browser on your host |
+| `python3: can't open file '.../data/generate_hr.py'` | You're not in the repo folder | `cd ~/iam-engineering-labs` first |
+| `already exists. Use --force` | `generate` won't overwrite your HR file | Add `--force`, or use `simulate` to change the file instead |
 | Okta API returns `403` | Token's admin role is too limited | Check the admin role of `svc-iam-automation` |
 
 ## Cleanup (when you finish the whole lab)

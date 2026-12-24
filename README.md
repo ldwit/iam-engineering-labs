@@ -97,7 +97,7 @@ iam-engineering-labs/
 │   ├── project-template.md      the template every project README follows
 │   ├── glossary.md              IAM terms in plain English
 │   └── primers/                 beginner foundations
-├── data/                        fake HR data generator (no real people)
+├── data/                        fake HR data generator and sample HR file (no real people)
 ├── 01-okta-lifecycle/
 ├── 02-okta-aws-sso-scim/
 ├── 03-access-review/
