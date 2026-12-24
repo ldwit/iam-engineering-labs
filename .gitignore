@@ -34,6 +34,7 @@ token*.txt
 # Real exports that may contain personal data or access listings
 # (commit only generated sample data under data/sample/)
 exports/
+logs/
 evidence/
 reports/output/
 *.sqlite

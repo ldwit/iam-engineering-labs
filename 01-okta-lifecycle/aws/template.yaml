@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: IAM lab Project 1 - run the Okta joiner/mover/leaver sync every day
+
+Parameters:
+  OktaOrgUrl:
+    Type: String
+    AllowedPattern: https://[A-Za-z0-9.-]+
+  TokenParameter:
+    Type: String
+    Default: /iam-lab/okta-api-token
+    AllowedPattern: /[A-Za-z0-9_./-]+
+  DryRun:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+  ScheduleState:
+    Type: String
+    AllowedValues: [ENABLED, DISABLED]
+    Default: DISABLED
+
+Resources:
+  HrBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/iam-lab-jml
+      RetentionInDays: 30
+
+  # The function may read one file and one parameter, and write its own log. Nothing else.
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: least-privilege
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${HrBucket.Arn}/hr.csv"
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TokenParameter}"
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt LogGroup.Arn
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: LogGroup
+    Properties:
+      FunctionName: iam-lab-jml
+      Runtime: python3.13
+      Handler: lambda_function.handler
+      Role: !GetAtt FunctionRole.Arn
+      Timeout: 300
+      MemorySize: 256
+      Code: ../package
+      Environment:
+        Variables:
+          OKTA_ORG_URL: !Ref OktaOrgUrl
+          TOKEN_PARAMETER: !Ref TokenParameter
+          HR_BUCKET: !Ref HrBucket
+          DRY_RUN: !Ref DryRun
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: invoke-one-function
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Function.Arn
+
+  DailySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Description: Daily joiner/mover/leaver sync
+      State: !Ref ScheduleState
+      ScheduleExpression: cron(0 6 * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: {Mode: "OFF"}
+      Target:
+        Arn: !GetAtt Function.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: {MaximumRetryAttempts: 0}
+
+  # A failed run is not repeated automatically: look at the log first.
+  AsyncInvokeConfig:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref Function
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
+
+Outputs:
+  HrBucketName:
+    Value: !Ref HrBucket

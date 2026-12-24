@@ -65,11 +65,13 @@ You'll stop using root after this step. The best option is IAM Identity Center, 
 Scripts should never run as your personal super admin.
 
 1. **Directory → People → Add person:** `svc-iam-automation` (use an email address you control).
-2. **Security → Administrators → Add administrator:** give this user the **Group Administrator** role (or **Organization Administrator** if Group Administrator can't do what Project 1 needs; the Project 1 tutorial notes this). Avoid Super Administrator.
+2. **Security → Administrators → Add administrator:** give this user the **Organization Administrator** role. Project 1 needs it once, to create groups, and then lowers it to **Group Administrator**. Never use Super Administrator.
 3. Sign in as `svc-iam-automation` in a private browser window and create an API token: **Security → API → Tokens → Create token**, name it `iam-lab`.
 4. Copy the token **once** into your `.env` (Step 4). Okta won't show it again.
 
 **Check it worked:** the token appears in the Tokens list, owned by `svc-iam-automation`.
+
+> **Free plan limit:** the Integrator Free Plan allows [10 active users](https://developer.okta.com/docs/reference/org-defaults/). You and `svc-iam-automation` are two of them, so don't load all 75 sample employees into Okta. Project 1 uses a pilot group of 7 people for this reason.
 
 > **Why this matters:** A token inherits the admin roles of the user who created it. Least privilege for automation is a common interview topic.
 

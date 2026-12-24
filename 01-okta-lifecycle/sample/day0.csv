@@ -1,0 +1,7 @@
+employee_id,first_name,last_name,email,department,title,manager_id,status,start_date,end_date
+E1000,Blake,Rossi,blake.rossi@iamlab.example,Executive,Chief Executive Officer,,active,2019-06-13,
+E1001,Omar,Ibrahim,omar.ibrahim@iamlab.example,Engineering,VP of Engineering,E1000,active,2023-01-30,
+E1002,Samir,Johnson,samir.johnson@iamlab.example,Security,Director of Security,E1000,active,2023-11-18,
+E1005,Omar,Hughes,omar.hughes@iamlab.example,Sales,VP of Sales,E1000,active,2023-03-25,
+E1010,Kai,Chen,kai.chen@iamlab.example,Engineering,Software Engineer,E1001,active,2022-07-31,
+E1018,Ximena,Walsh,ximena.walsh@iamlab.example,Sales,Sales Development Rep,E1005,active,2025-12-03,
