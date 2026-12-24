@@ -5,7 +5,7 @@ HR file from S3, Okta token from SSM Parameter Store, audit log to CloudWatch.
 
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import boto3
@@ -21,7 +21,7 @@ def handler(event, context):
         hr_path = Path(folder) / "hr.csv"
         boto3.client("s3").download_file(os.environ["HR_BUCKET"], "hr.csv", str(hr_path))
         # print() goes to CloudWatch Logs, so each audit line becomes a log event.
-        failures = jml.sync(client, hr_path, datetime.now(timezone.utc).date(), write_line=print)
+        failures = jml.sync(client, hr_path, datetime.now(UTC).date(), write_line=print)
 
     if failures:
         # Raising marks the run as failed, so it shows up in Lambda's Errors metric.

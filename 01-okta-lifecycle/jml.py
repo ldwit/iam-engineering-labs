@@ -18,7 +18,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -68,7 +68,7 @@ def make_logger(write_line, run_id: str, dry_run: bool):
     """Return log(action, result, **extra), which writes one JSON line per action."""
     def log(action, result: str, **extra) -> None:
         write_line(json.dumps({
-            "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "time": datetime.now(UTC).isoformat(timespec="seconds"),
             "run_id": run_id,
             "dry_run": dry_run,
             "action": action.kind,
