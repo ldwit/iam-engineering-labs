@@ -322,20 +322,97 @@ You don't need a new token. A token always has the current rights of the person 
 
 ### Step 12: Run the lifecycle
 
-Do Steps 3 to 7 again in this terminal. Before each `DRY_RUN=false`, check that the first line of the preview shows **your** Okta address. After each run, look at the result in the Admin Console:
-
-| After | Look at | You should see |
-|-------|---------|----------------|
-| Step 3 | **Directory → Groups → dept-engineering** | Omar Ibrahim and Kai Chen |
-| Step 4 | **Directory → People → Ximena Walsh → Groups** | `dept-security`, and no `dept-sales` |
-| Step 4 | **Directory → People → Kai Chen** | Suspended |
-| Step 7 | **Directory → People → Kai Chen** | Deactivated |
+This is the same story as Part A, now on your real tenant. Each part has three commands: **preview**, **run**, and **look at the result**. Before every run, check that the first line of the preview says `DRY RUN` and shows **your** Okta address.
 
 The accounts get a long random password that is never shown or saved, so nobody can sign in as them. No emails are sent to them.
 
-**Check it worked:** open **Reports → System Log** and search for `kai.chen@iamlab.example`. Okta's own log shows the same suspend and deactivate events as your audit log, made by `svc-iam-automation`. Two independent records that agree is strong audit evidence.
+#### 12.1 Joiners: six new hires
 
-Take screenshots of the table above for your own copy of this guide.
+```bash
+python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day0.csv --as-of 2026-12-01
+```
+
+You should see six `joiner` lines. Then create them:
+
+```bash
+DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day0.csv --as-of 2026-12-01
+python3 01-okta-lifecycle/jml.py status
+```
+
+**Check it worked:** the run ends with `6 done, 0 failed, 0 need review`, and `status` lists six `ACTIVE` people. In the Admin Console, **Directory → Groups → dept-engineering** shows Omar Ibrahim and Kai Chen.
+
+#### 12.2 A leaver, a mover and a joiner
+
+Kai leaves, Ximena moves from Sales to Security, and Grace joins.
+
+```bash
+python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-01
+```
+
+You should see one `leaver`, one `mover` and one `joiner`. Then run it:
+
+```bash
+DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-01
+python3 01-okta-lifecycle/jml.py status
+```
+
+**Check it worked:** the run ends with `3 done, 0 failed, 0 need review`. In the Admin Console:
+
+- **Directory → People → Kai Chen** is Suspended.
+- **Directory → People → Ximena Walsh → Groups** shows `dept-security`, and no `dept-sales`.
+- **Directory → People → Grace Kim → Groups** shows `dept-security`.
+
+#### 12.3 Run it again
+
+```bash
+DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-01
+```
+
+**Check it worked:** it says `Nothing to do: Okta already matches HR.`
+
+#### 12.4 A broken HR export
+
+This file marks everyone as terminated. Use the preview here: on a real tenant there's no reason to add `DRY_RUN=false` to a file you know is broken, and the safety stop works the same way in a dry run.
+
+```bash
+python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/broken-export.csv --as-of 2026-12-01
+python3 01-okta-lifecycle/jml.py status
+```
+
+**Check it worked:** the first command ends with `SAFETY STOP, nothing was changed`, and `status` is the same as after 12.2.
+
+#### 12.5 The grace period ends
+
+`--as-of 2026-12-08` pretends a week has passed.
+
+```bash
+python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-08
+```
+
+You should see one `deactivate` line, for Kai. Then run it:
+
+```bash
+DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-08
+python3 01-okta-lifecycle/jml.py status
+```
+
+**Check it worked:** the run ends with `1 done, 0 failed, 0 need review`. **Directory → People → Kai Chen** is Deactivated.
+
+#### 12.6 Compare the two audit logs
+
+Show what the script recorded for Kai:
+
+```bash
+jq -r 'select(.dry_run == false and .login == "kai.chen@iamlab.example") | [.time, .run_id, .action, .result] | @tsv' 01-okta-lifecycle/logs/audit.jsonl
+```
+
+If you did Part A, its practice runs are in this file too. Your real runs are the latest three lines: `joiner`, `leaver` and `deactivate`.
+
+Now open **Reports → System Log** in the Admin Console and search for `kai.chen@iamlab.example`.
+
+**Check it worked:** Okta's own log shows Kai's account being created, suspended and deactivated by your service account, at the same times. Two independent records that agree is strong audit evidence.
+
+Take screenshots as you go for your own copy of this guide.
 
 ---
 
