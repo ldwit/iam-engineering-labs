@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. The live Okta and AWS steps are written from the official docs and have not been run on a real tenant yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, connecting and creating the groups (Steps 10 and 11) work. Step 12 and the AWS steps are written from the official docs and have not been run on real accounts yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -303,6 +303,11 @@ Creating groups needs the **Organization Administrator** role. Daily runs only n
    DRY_RUN=false python3 01-okta-lifecycle/jml.py setup-groups
    ```
 
+   Open **Directory → Groups** to see them:
+
+   ![Okta Groups page listing the new dept groups with 0 people each](images/okta-groups-created.png)
+
+   *The count is higher than 11 because Okta has built-in groups of its own, such as Everyone. The new groups are empty until Step 12.*
 3. Back in **Security → Administrators**, edit the service account: remove Organization Administrator, and add **Group Administrator** if it isn't there. Limit Group Administrator to `iam-lab-managed` and the ten `dept-` groups.
 
 You don't need a new token. A token always has the current rights of the person who created it.
