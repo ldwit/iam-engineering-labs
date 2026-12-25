@@ -310,6 +310,10 @@ Creating groups needs the **Organization Administrator** role. Daily runs only n
    *The count is higher than 11 because Okta has built-in groups of its own, such as Everyone. The new groups are empty until Step 12.*
 3. Back in **Security → Administrators**, edit the service account: remove Organization Administrator, and add **Group Administrator** if it isn't there. Limit Group Administrator to `iam-lab-managed` and the ten `dept-` groups.
 
+   ![Admin roles tab after the change, listing only Group Administrator](images/okta-svc-role-lowered.png)
+
+   *Organization Administrator is gone. This tab doesn't name the groups the role covers, so open **Edit individual assignments** to check that it lists only the 11 lab groups.*
+
 You don't need a new token. A token always has the current rights of the person who created it.
 
 **Check it worked:** the **Admin roles** tab lists only Group Administrator, **Directory → Groups** shows the 11 groups, and `python3 01-okta-lifecycle/jml.py status` says `0 account(s) in iam-lab-managed`.
