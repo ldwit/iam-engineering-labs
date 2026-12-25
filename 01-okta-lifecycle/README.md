@@ -410,7 +410,7 @@ If you did Part A, its practice runs are in this file too. Your real runs are th
 
 Now open **Reports → System Log** in the Admin Console and search for `kai.chen@iamlab.example`.
 
-**Check it worked:** Okta's own log shows Kai's account being created, suspended and deactivated by your service account, at the same times. Two independent records that agree is strong audit evidence.
+**Check it worked:** Okta's own log shows Kai's account being created, suspended and deactivated by your service account, at the same times. (The script's log is in UTC, so allow for your time zone.) Two independent records that agree is strong audit evidence.
 
 Take screenshots as you go for your own copy of this guide.
 
