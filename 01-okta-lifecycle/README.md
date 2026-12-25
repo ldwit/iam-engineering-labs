@@ -291,7 +291,11 @@ In the Admin Console, open **Directory → People** and count the active users. 
 
 Creating groups needs the **Organization Administrator** role. Daily runs only need **Group Administrator**, so raise the role once and then lower it.
 
-1. In the Admin Console, open **Security → Administrators** and check `svc-iam-automation` has **Organization Administrator**.
+1. In the Admin Console, open **Security → Administrators** and check your service account has **Organization Administrator**. You can also see its roles on its own page: **Directory → People →** the account **→ Admin roles**.
+
+   ![Admin roles tab of the service account, listing Group Administrator and Organization Administrator](images/okta-svc-admin-roles.png)
+
+   *The account here is named `svc-iam`; any name works. It already has both roles, which is fine at this point. While both are listed, the token has the rights of both.*
 2. Create the groups:
 
    ```bash
@@ -299,11 +303,11 @@ Creating groups needs the **Organization Administrator** role. Daily runs only n
    DRY_RUN=false python3 01-okta-lifecycle/jml.py setup-groups
    ```
 
-3. Back in **Security → Administrators**, edit `svc-iam-automation`: remove Organization Administrator and add **Group Administrator**, limited to `iam-lab-managed` and the ten `dept-` groups.
+3. Back in **Security → Administrators**, edit the service account: remove Organization Administrator, and add **Group Administrator** if it isn't there. Limit Group Administrator to `iam-lab-managed` and the ten `dept-` groups.
 
 You don't need a new token. A token always has the current rights of the person who created it.
 
-**Check it worked:** **Directory → Groups** shows the 11 groups, and `python3 01-okta-lifecycle/jml.py status` says `0 account(s) in iam-lab-managed`.
+**Check it worked:** the **Admin roles** tab lists only Group Administrator, **Directory → Groups** shows the 11 groups, and `python3 01-okta-lifecycle/jml.py status` says `0 account(s) in iam-lab-managed`.
 
 > **Why this matters:** If this token leaked, a Group Administrator limited to 11 lab groups could do far less harm than an Organization Administrator. Okta lists [what each role can do](https://help.okta.com/en-us/content/topics/security/administrators-admin-comparison.htm).
 
