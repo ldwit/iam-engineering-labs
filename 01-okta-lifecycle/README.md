@@ -349,6 +349,10 @@ python3 01-okta-lifecycle/jml.py status
 
 **Check it worked:** the run ends with `6 done, 0 failed, 0 need review`, and `status` lists six `ACTIVE` people. In the Admin Console, **Directory → Groups → dept-engineering** shows Omar Ibrahim and Kai Chen.
 
+![The dept-engineering group in Okta with Kai Chen and Omar Ibrahim, both Active](images/okta-dept-engineering-joiners.png)
+
+*Nobody added these two by hand. HR says they work in Engineering, so the script put them here. That's birthright access.*
+
 #### 12.2 A leaver, a mover and a joiner
 
 Kai leaves, Ximena moves from Sales to Security, and Grace joins.
