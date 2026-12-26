@@ -411,7 +411,13 @@ python3 01-okta-lifecycle/jml.py status
 python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-08
 ```
 
-You should see one `deactivate` line, for Kai. Then run it:
+You should see one `deactivate` line, for Kai:
+
+![Terminal: dry run on 2026-12-08 plans one deactivation, for Kai](images/okta-grace-period-preview.png)
+
+*From a real tenant, with the tenant number replaced. Kai left on December 1, and the grace period is 7 days.*
+
+Then run it:
 
 ```bash
 DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sample/day1.csv --as-of 2026-12-08
