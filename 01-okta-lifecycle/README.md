@@ -428,6 +428,12 @@ python3 01-okta-lifecycle/jml.py status
 
 ![Terminal: live run deactivates Kai, 1 done, 0 failed](images/okta-grace-period-run.png)
 
+`status` now shows Kai as `DEPROVISIONED`, the API's word for deactivated:
+
+![Terminal: status shows Kai as DEPROVISIONED with no department group, and six people ACTIVE](images/okta-status-final.png)
+
+*Deactivating isn't deleting. Kai's record stays in Okta, and in `iam-lab-managed`, so there's still proof of who had the account.*
+
 #### 12.6 Compare the two audit logs
 
 Show what the script recorded for Kai:
