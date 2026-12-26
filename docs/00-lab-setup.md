@@ -73,6 +73,8 @@ Scripts should never run as your personal super admin.
 
 > **Free plan limit:** the Integrator Free Plan allows [10 active users](https://developer.okta.com/docs/reference/org-defaults/). You and `svc-iam-automation` are two of them, so don't load all 75 sample employees into Okta. Project 1 uses a pilot group of 7 people for this reason.
 
+> **Free plan email rule:** Okta only accepts users whose email is at the **same domain you signed up with**. It refuses the lab's fake `@iamlab.example` emails with `In a free org, the email ... domain must match the email domain of the org creator`. So sign up with a domain where you own a mailbox, and put that mailbox in `OKTA_LAB_MAILBOX` in Step 4. Project 1 uses it to make addresses Okta accepts.
+
 > **Why this matters:** A token inherits the admin roles of the user who created it. Least privilege for automation is a common interview topic.
 
 ---
@@ -213,7 +215,7 @@ In VirtualBox: **Machine → Take Snapshot**, name it `clean-setup`. If you brea
 git clone https://github.com/<your-username>/iam-engineering-labs.git
 cd iam-engineering-labs
 cp .env.example .env
-nano .env          # fill in OKTA_ORG_URL, OKTA_API_TOKEN, AWS_PROFILE, AWS_REGION
+nano .env          # fill in OKTA_ORG_URL, OKTA_API_TOKEN, OKTA_LAB_MAILBOX, AWS_PROFILE, AWS_REGION
 git status         # .env must NOT appear here
 ```
 
