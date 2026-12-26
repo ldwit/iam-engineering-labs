@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, connecting and creating the groups (Steps 10 and 11) work. Step 12 and the AWS steps are written from the official docs and have not been run on real accounts yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, everything up to creating the joiners (Steps 10 to 12.1) works. The rest of Step 12 and the AWS steps are written from the official docs and have not been run on real accounts yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -539,6 +539,7 @@ Want the full 75-person company? Use the simulator (it has no user limit), the m
 | `OKTA_API_TOKEN is not set` | `.env` is missing or not filled in | Redo lab setup Step 4 |
 | `Could not reach http://127.0.0.1:8765` | The simulator isn't running | Start it (Step 1). If you meant your real tenant, open a new terminal |
 | `Address already in use` | A simulator is already running | Use that one, or stop it with Ctrl+C |
+| `Could not reach https://...` or `handshake operation timed out` | A brief network problem | Run the same sync again. It only does what's still missing |
 | `HTTP 401: Invalid token provided` | The token is wrong, revoked, or [unused for 30 days](https://help.okta.com/en-us/content/topics/security/api.htm) | Create a new one (lab setup 2.1) |
 | `HTTP 403` on `setup-groups` or `cleanup` | Group Administrator can't create or delete groups | Raise the role to Organization Administrator for that step |
 | `HTTP 403` on `sync` | The Group Administrator role doesn't include one of the 11 groups | Add the missing group to the role (Step 11) |
