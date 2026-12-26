@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, joiners, a mover and a leaver (Steps 10 to 12.2) work. The rest of Step 12 and the AWS steps are written from the official docs and have not been run on real accounts yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, joiners, a mover, a leaver and the safety stop (Steps 10 to 12.2, and 12.4) work. The other parts of Step 12 and the AWS steps are written from the official docs and have not been run on real accounts yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -398,6 +398,10 @@ python3 01-okta-lifecycle/jml.py status
 ```
 
 **Check it worked:** the first command ends with `SAFETY STOP, nothing was changed`, and `status` is the same as after 12.2.
+
+![Terminal: five leavers planned, then SAFETY STOP because MAX_REMOVALS is 3](images/okta-safety-stop.png)
+
+*From a real tenant, with the tenant number replaced. Five people would have lost access, the limit is three, so the script stopped. Kai isn't listed because the account is already suspended, and Grace is sent for review because that account is missing from the bad file.*
 
 #### 12.5 The grace period ends
 
