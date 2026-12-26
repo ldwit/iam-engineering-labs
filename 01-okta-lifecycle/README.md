@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop and deactivation (Steps 10 to 12.2, 12.4 and 12.5). The AWS steps (Part C) are written from the official docs and have not been run on real accounts yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). The AWS steps (Part C) are written from the official docs and have not been run on real accounts yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -451,6 +451,16 @@ If you did Part A, its practice runs are in this file too, with `http://127.0.0.
 Now open **Reports → System Log** in the Admin Console and search for `kai.chen@iamlab.example`.
 
 **Check it worked:** Okta's own log shows Kai's account being created, suspended and deactivated by your service account, at the same times. (The script's log is in UTC, so allow for your time zone.) Two independent records that agree is strong audit evidence.
+
+![Okta System Log for Kai Chen: created and activated, suspended, removed from dept-engineering, deactivated](images/okta-system-log-kai.png)
+
+*From a real tenant, with the IP address replaced. Newest events are at the top. This log shows Chicago time, 6 hours behind UTC:*
+
+| Script's audit log (UTC) | Okta System Log | What Okta recorded |
+|--------------------------|-----------------|--------------------|
+| 13:22:48 `joiner` | 07:22:47 to 07:22:48 | Create user, add to group, activate |
+| 13:28:13 `leaver` | 07:28:12 to 07:28:13 | Suspend, clear sessions, remove from `dept-engineering` |
+| 13:38:19 `deactivate` | 07:38:19 | Deactivate, clear sessions |
 
 Take screenshots as you go for your own copy of this guide.
 
