@@ -18,7 +18,7 @@ aws cloudformation package --template-file aws/template.yaml \
   --s3-bucket "$code_bucket" --output-template-file package/packaged.yaml >/dev/null
 aws cloudformation deploy --stack-name iam-lab-jml \
   --template-file package/packaged.yaml --capabilities CAPABILITY_IAM \
-  --no-fail-on-empty-changeset --parameter-overrides "OktaOrgUrl=$OKTA_ORG_URL" "$@"
+  --no-fail-on-empty-changeset --parameter-overrides "OktaOrgUrl=$OKTA_ORG_URL" "LabMailbox=${OKTA_LAB_MAILBOX:-}" "$@"
 rm -rf package
 
 aws cloudformation describe-stacks --stack-name iam-lab-jml \

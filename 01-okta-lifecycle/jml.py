@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import uuid
 from datetime import UTC, date, datetime
@@ -64,6 +65,13 @@ def setting(name: str, default: int) -> int:
     return value
 
 
+def lab_mailbox() -> str:
+    value = os.environ.get("OKTA_LAB_MAILBOX", "").strip()
+    if value and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+        raise ValueError(f"OKTA_LAB_MAILBOX must be one email address, got {value!r}")
+    return value
+
+
 def make_logger(write_line, run_id: str, dry_run: bool):
     """Return log(action, result, **extra), which writes one JSON line per action."""
     def log(action, result: str, **extra) -> None:
@@ -103,7 +111,7 @@ def sync(client: OktaClient, hr_path: Path, today: date, write_line, show=print)
     dry_run = is_dry_run()
     groups = lab_groups(client)
     users = read_okta(client, groups)
-    plan = make_plan(rows, users, today, setting("GRACE_DAYS", 7))
+    plan = make_plan(rows, users, today, setting("GRACE_DAYS", 7), lab_mailbox())
 
     show(f"{'DRY RUN, nothing will change' if dry_run else 'LIVE RUN'} | {client.base} | {today} | {hr_path.name}")
     for action in plan:

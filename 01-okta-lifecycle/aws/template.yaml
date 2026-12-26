@@ -5,6 +5,9 @@ Parameters:
   OktaOrgUrl:
     Type: String
     AllowedPattern: https://[A-Za-z0-9.-]+
+  LabMailbox:
+    Type: String
+    Default: ""
   TokenParameter:
     Type: String
     Default: /iam-lab/okta-api-token
@@ -73,6 +76,7 @@ Resources:
       Environment:
         Variables:
           OKTA_ORG_URL: !Ref OktaOrgUrl
+          OKTA_LAB_MAILBOX: !Ref LabMailbox
           TOKEN_PARAMETER: !Ref TokenParameter
           HR_BUCKET: !Ref HrBucket
           DRY_RUN: !Ref DryRun

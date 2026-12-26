@@ -262,7 +262,7 @@ python3 -m venv .venv
 .venv/bin/pytest -q
 ```
 
-**Check it worked:** the last line says `31 passed`. The tests in `tests/test_jml.py` read like a list of rules, so they're a good way to learn what the script promises.
+**Check it worked:** the last line says `32 passed`. The tests in `tests/test_jml.py` read like a list of rules, so they're a good way to learn what the script promises.
 
 Stop the simulator with Ctrl+C in the first terminal. **Close the second terminal** so its simulator settings are gone.
 
@@ -284,6 +284,14 @@ python3 01-okta-lifecycle/jml.py check
 ```
 
 **Check it worked:** it says `Connected to https://integrator-... as` your `svc-iam-automation` account. If it names your personal admin, create the token again while signed in as `svc-iam-automation` (lab setup 2.1).
+
+**Set your lab mailbox.** A free Okta tenant only accepts users whose email is at the **same domain you signed up with**, so it refuses `@iamlab.example`. Open `.env` (`nano .env`) and add one mailbox you own at that domain:
+
+```
+OKTA_LAB_MAILBOX=you@your-domain.com
+```
+
+Kai keeps the login `kai.chen@iamlab.example`, and Okta stores the email `you+e1010@your-domain.com`. If Okta ever sends a message to a fake employee, it goes to you and not to a stranger at your domain.
 
 In the Admin Console, open **Directory → People** and count the active users. You need room for 7 more within the limit of 10.
 
@@ -517,6 +525,7 @@ Set these in `.env`, or in front of a single command.
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `DRY_RUN` | `true` | Only the word `false` allows changes |
+| `OKTA_LAB_MAILBOX` | empty | A mailbox you own. Fake people get `+` aliases of it as their Okta email |
 | `GRACE_DAYS` | `7` | Days between suspending and deactivating a leaver |
 | `MAX_REMOVALS` | `3` | Stop if more people than this would lose access in one run |
 | `MAX_ACCOUNTS` | `8` | Stop if the lab would have more accounts than this |
@@ -535,6 +544,7 @@ Want the full 75-person company? Use the simulator (it has no user limit), the m
 | `HTTP 403` on `sync` | The Group Administrator role doesn't include one of the 11 groups | Add the missing group to the role (Step 11) |
 | `HTTP 403` in Lambda only | The token only accepts calls from certain networks | Create the token with **Any IP** allowed; Lambda has no fixed address |
 | `Okta is missing the groups ...` | `setup-groups` hasn't run, or a group was renamed | Run Step 2 or Step 11 |
+| `In a free org, the email ... domain must match` | `OKTA_LAB_MAILBOX` is missing, or at a different domain from your Okta sign-up | Set it (Step 10) and run the sync again. Nothing was created |
 | An error about the active user limit | The free plan is full | Deactivate test users you no longer need |
 | `an Okta account with this login already exists` | Someone made the account outside this script | Find out who owns it before you add it to `iam-lab-managed` |
 | `active in HR but SUSPENDED in Okta` | A rehire, or Security blocked the account | Find out why, then unsuspend by hand if that's right |
@@ -606,6 +616,7 @@ Claude Code wrote the code, tests and guide from the project plan. What came up 
 | The plan assumed 50 to 100 employees in Okta. The Okta docs show the free plan allows 10 active users | Added a 7-person pilot, an account limit, and a simulator for the full 75 |
 | Okta can only suspend `ACTIVE` users, so a locked-out leaver would have caused an error and kept their account | Those leavers are deactivated straight away, and a test covers it |
 | The first deploy script failed in rehearsal because the AWS CLI reads `AWS_DEFAULT_REGION`, not `AWS_REGION` | The script now sets both |
+| The simulator accepted any email. The first run on a real free tenant refused all six joiners, because emails must be at the sign-up domain | Added `OKTA_LAB_MAILBOX`, taught the simulator the same rule, and added a test |
 | The rehearsal used [moto](https://github.com/getmoto/moto), an AWS simulator that skips the schedule | The schedule still needs checking on a real AWS account |
 
 **Your turn:** before you call this project yours, read `lifecycle.py` line by line and explain each rule out loud. Then add your own rows here: what you questioned, what you changed, and what broke on your tenant.

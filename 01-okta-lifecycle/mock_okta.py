@@ -23,10 +23,11 @@ PAGE_SIZE = 5  # tiny on purpose, so paging is always exercised
 
 
 class MockOkta(ThreadingHTTPServer):
-    def __init__(self, port: int = 0, rate_limit_every: int = 0):
+    def __init__(self, port: int = 0, rate_limit_every: int = 0, email_domain: str = ""):
         super().__init__(("127.0.0.1", port), Handler)
         self.url = f"http://127.0.0.1:{self.server_address[1]}"
         self.rate_limit_every = rate_limit_every  # answer 429 to every Nth request
+        self.email_domain = email_domain  # like a free org: refuse emails at any other domain
         self.requests: list[str] = []
         self.users: dict[str, dict] = {}
         self.groups: dict[str, dict] = {}
@@ -96,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
             login = body["profile"]["login"]
             if any(u["profile"]["login"] == login for u in srv.users.values()):
                 return self.fail(400, "Api validation failed: login")
+            if srv.email_domain and not body["profile"]["email"].endswith("@" + srv.email_domain):
+                return self.fail(400, "Api validation failed: In a free org, the email and secondary email domain "
+                                      "must match the email domain of the org creator.")
             user = srv.add_user(body["profile"])
             for group_id in body.get("groupIds", []):
                 srv.membership[group_id].add(user["id"])
@@ -157,8 +161,10 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--rate-limit-every", type=int, default=0, metavar="N",
                         help="answer 'too many requests' to every Nth request")
+    parser.add_argument("--email-domain", default="", metavar="DOMAIN",
+                        help="refuse emails at any other domain, like a free Okta org")
     args = parser.parse_args()
-    server = MockOkta(args.port, args.rate_limit_every)
+    server = MockOkta(args.port, args.rate_limit_every, args.email_domain)
     print(f"Pretend Okta is running at {server.url}  (stop it with Ctrl+C)", flush=True)
     try:
         server.serve_forever()

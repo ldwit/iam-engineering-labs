@@ -29,5 +29,6 @@ def client(okta):
 
 @pytest.fixture(autouse=True)
 def clean_settings(monkeypatch):
-    for name in ("DRY_RUN", "GRACE_DAYS", "MAX_REMOVALS", "MAX_ACCOUNTS", "OKTA_ORG_URL", "OKTA_API_TOKEN"):
+    for name in ("DRY_RUN", "GRACE_DAYS", "MAX_REMOVALS", "MAX_ACCOUNTS", "OKTA_ORG_URL", "OKTA_API_TOKEN",
+                 "OKTA_LAB_MAILBOX"):
         monkeypatch.delenv(name, raising=False)

@@ -43,9 +43,23 @@ def dept_group(department: str) -> str:
     return DEPT_PREFIX + re.sub(r"[^a-z0-9]+", "-", department.lower()).strip("-")
 
 
-def okta_profile(row: dict) -> dict:
+def contact_email(row: dict, lab_mailbox: str) -> str:
+    """The address Okta stores as the person's email. Their login stays the fake one.
+
+    A free Okta org only accepts emails at its creator's own domain. Real domains
+    have real people, so every address is a "+" alias of one mailbox you own:
+    me@company.com -> me+e1010@company.com
+    """
+    if not lab_mailbox:
+        return row["email"]
+    name, _, domain = lab_mailbox.partition("@")
+    return f"{name}+{row['employee_id'].lower()}@{domain}"
+
+
+def okta_profile(row: dict, lab_mailbox: str) -> dict:
     profile = {okta: row[hr] for hr, okta in PROFILE_MAP.items() if row[hr]}
-    return profile | {"login": row["email"], "email": row["email"], "employeeNumber": row["employee_id"]}
+    return profile | {"login": row["email"], "email": contact_email(row, lab_mailbox),
+                      "employeeNumber": row["employee_id"]}
 
 
 def read_okta(client, groups: dict[str, str]) -> list[dict]:
@@ -59,7 +73,8 @@ def read_okta(client, groups: dict[str, str]) -> list[dict]:
     return list(users.values())
 
 
-def make_plan(hr_rows: list[dict], okta_users: list[dict], today: date, grace_days: int) -> list[Action]:
+def make_plan(hr_rows: list[dict], okta_users: list[dict], today: date, grace_days: int,
+              lab_mailbox: str = "") -> list[Action]:
     by_number: dict[str, list[dict]] = {}
     for user in okta_users:
         by_number.setdefault(user["profile"].get("employeeNumber") or "", []).append(user)
@@ -72,7 +87,7 @@ def make_plan(hr_rows: list[dict], okta_users: list[dict], today: date, grace_da
             continue
         user = matches[0] if matches else None
         gone = row["status"] == "terminated" and date.fromisoformat(row["end_date"]) <= today
-        action = _leaver(row, user, today, grace_days) if gone else _worker(row, user, today)
+        action = _leaver(row, user, today, grace_days) if gone else _worker(row, user, today, lab_mailbox)
         if action:
             plan.append(action)
 
@@ -85,14 +100,14 @@ def make_plan(hr_rows: list[dict], okta_users: list[dict], today: date, grace_da
     return plan
 
 
-def _worker(row: dict, user: dict | None, today: date) -> Action | None:
+def _worker(row: dict, user: dict | None, today: date, lab_mailbox: str) -> Action | None:
     """Someone who works here: create them, or bring them up to date."""
     emp, login, group = row["employee_id"], row["email"], dept_group(row["department"])
     if user is None:
         if date.fromisoformat(row["start_date"]) > today:
             return None  # hired, but not started yet
         return Action("joiner", emp, login, f"create account, add to {BASE_GROUP} and {group}",
-                      [("create", {"profile": okta_profile(row), "groups": [BASE_GROUP, group]})])
+                      [("create", {"profile": okta_profile(row, lab_mailbox), "groups": [BASE_GROUP, group]})])
     if user["status"] in ("SUSPENDED", "DEPROVISIONED"):
         # Could be a rehire, or Security may have blocked them. Never undo that automatically.
         return Action("review", emp, login, f"active in HR but {user['status']} in Okta")

@@ -153,6 +153,19 @@ def test_accounts_outside_the_base_group_are_never_touched(okta, client, live):
     assert "already exists" in next(e["error"] for e in log if e["result"] == "failed")
 
 
+def test_free_org_only_accepts_emails_at_its_own_domain(okta, client, live, monkeypatch):
+    okta.email_domain = "company.com"
+    assert run(client, DAY0)[0] == 6
+    monkeypatch.setenv("OKTA_LAB_MAILBOX", "me@company.com")
+    assert run(client, DAY0)[0] == 0  # the failed run left nothing behind
+    profile = person(okta, "E1010")[0]["profile"]
+    assert profile["login"] == "kai.chen@iamlab.example" and profile["email"] == "me+e1010@company.com"
+    assert run(client, DAY0) == (0, [])
+    monkeypatch.setenv("OKTA_LAB_MAILBOX", "company.com")
+    with pytest.raises(ValueError, match="OKTA_LAB_MAILBOX"):
+        run(client, DAY0)
+
+
 def test_rate_limits_are_waited_out(okta, client, live):
     okta.rate_limit_every = 4
     assert run(client, DAY0)[0] == 0
