@@ -439,10 +439,14 @@ python3 01-okta-lifecycle/jml.py status
 Show what the script recorded for Kai:
 
 ```bash
-jq -r 'select(.dry_run == false and .login == "kai.chen@iamlab.example") | [.time, .run_id, .action, .result] | @tsv' 01-okta-lifecycle/logs/audit.jsonl
+jq -r 'select(.dry_run == false and .login == "kai.chen@iamlab.example") | [.time, .org, .action, .result] | @tsv' 01-okta-lifecycle/logs/audit.jsonl
 ```
 
-If you did Part A, its practice runs are in this file too. Your real runs are the latest three lines: `joiner`, `leaver` and `deactivate`.
+If you did Part A, its practice runs are in this file too, with `http://127.0.0.1:8765` in the second column. Your real runs show your Okta address: `joiner`, `leaver` and `deactivate`, all `done`.
+
+![Terminal: Kai's audit history, with practice runs on December 25 and real runs on December 26](images/audit-log-kai.png)
+
+*A real history, taken before the script recorded the Okta address, so the second column is the run ID. The December 25 lines are practice runs on the simulator. On December 26, two joiner attempts failed (first the free plan's email rule, then a network timeout) and the third worked. Failures belong in an audit log too.*
 
 Now open **Reports → System Log** in the Admin Console and search for `kai.chen@iamlab.example`.
 
@@ -646,6 +650,7 @@ Claude Code wrote the code, tests and guide from the project plan. What came up 
 | Okta can only suspend `ACTIVE` users, so a locked-out leaver would have caused an error and kept their account | Those leavers are deactivated straight away, and a test covers it |
 | The first deploy script failed in rehearsal because the AWS CLI reads `AWS_DEFAULT_REGION`, not `AWS_REGION` | The script now sets both |
 | The simulator accepted any email. The first run on a real free tenant refused all six joiners, because emails must be at the sign-up domain | Added `OKTA_LAB_MAILBOX`, taught the simulator the same rule, and added a test |
+| The audit log mixed practice runs and real runs with no way to tell them apart. The first real log made that obvious | Every line now records which Okta it changed (`org`) |
 | The rehearsal used [moto](https://github.com/getmoto/moto), an AWS simulator that skips the schedule | The schedule still needs checking on a real AWS account |
 
 **Your turn:** before you call this project yours, read `lifecycle.py` line by line and explain each rule out loud. Then add your own rows here: what you questioned, what you changed, and what broke on your tenant.

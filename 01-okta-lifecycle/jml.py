@@ -72,12 +72,13 @@ def lab_mailbox() -> str:
     return value
 
 
-def make_logger(write_line, run_id: str, dry_run: bool):
+def make_logger(write_line, run_id: str, org: str, dry_run: bool):
     """Return log(action, result, **extra), which writes one JSON line per action."""
     def log(action, result: str, **extra) -> None:
         write_line(json.dumps({
             "time": datetime.now(UTC).isoformat(timespec="seconds"),
             "run_id": run_id,
+            "org": org,
             "dry_run": dry_run,
             "action": action.kind,
             "employee_id": action.employee_id,
@@ -121,7 +122,7 @@ def sync(client: OktaClient, hr_path: Path, today: date, write_line, show=print)
     check_safety(plan, users, setting("MAX_REMOVALS", 3), setting("MAX_ACCOUNTS", 8))
 
     run_id = uuid.uuid4().hex[:8]
-    log = make_logger(write_line, run_id, dry_run)
+    log = make_logger(write_line, run_id, client.base, dry_run)
     if dry_run:
         for action in plan:
             log(action, "planned")

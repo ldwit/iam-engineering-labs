@@ -188,8 +188,9 @@ def test_whole_company_with_random_changes(okta, client, live, monkeypatch, tmp_
             assert person(okta, row["employee_id"])[1] == {"iam-lab-managed", jml.dept_group(row["department"])}
 
 
-def test_audit_log_has_no_secrets(okta, client, live):
+def test_audit_log_names_the_org_and_has_no_secrets(okta, client, live):
     _, log = run(client, DAY0)
+    assert {e["org"] for e in log} == {okta.url}
     text = json.dumps(log).lower()
     assert TOKEN not in text and "password" not in text
 
