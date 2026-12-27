@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying and a first dry run (Steps 13 to 15) work. The daily schedule (Step 16) is written from the official docs and hasn't been run on a real account yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying, a dry run and a live run (Steps 13 to 16) work. Still to confirm: the first run started by the daily schedule.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -576,6 +576,10 @@ aws logs tail /aws/lambda/iam-lab-jml --since 2m --format short
 ```
 
 **Check it worked:** the log shows `LIVE RUN` and `"result": "done"` for E1018. In Okta, **Directory → People → Ximena Walsh → Profile** shows the title Senior Security Analyst. The day after, `aws logs tail /aws/lambda/iam-lab-jml --since 24h --format short` shows the scheduled run too.
+
+![CloudWatch log: live run updates Ximena's title, result done, 1 done, 0 failed](images/aws-lambda-live.png)
+
+*From a real account, with the tenant number replaced. The same change that Step 15 planned is now `done`.*
 
 To pause the daily run, use `bash 01-okta-lifecycle/aws/deploy.sh ScheduleState=DISABLED`.
 
