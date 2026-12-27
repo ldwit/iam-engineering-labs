@@ -500,24 +500,32 @@ aws ssm put-parameter --name /iam-lab/okta-api-token --type SecureString --value
 
 **Check it worked:** `aws ssm get-parameter --name /iam-lab/okta-api-token --query Parameter.Type` prints `"SecureString"`.
 
-### Step 14: Deploy
+### Step 14: Deploy and upload the HR file
+
+#### 14.1 Deploy
 
 ```bash
 bash 01-okta-lifecycle/aws/deploy.sh
 ```
 
-This packages the code and creates everything in `aws/template.yaml`. The last line it prints is the name of your HR bucket. Upload the HR file there:
+This packages the code and creates everything in `aws/template.yaml`.
+
+![Terminal: the deploy script ends with Successfully created/updated stack and the bucket name](images/aws-deploy.png)
+
+*From a real account, with the IDs replaced. The last line is the name of your HR bucket.*
+
+**Check it worked:** the script says `Successfully created/updated stack - iam-lab-jml`. The schedule is off and dry run is on until you change them.
+
+#### 14.2 Upload the HR file
+
+Lambda can't see the files on your VM, so it reads the HR file from the S3 bucket you just created. The first command looks up the bucket's name, and the second uploads the file as `hr.csv`:
 
 ```bash
 BUCKET=$(aws cloudformation describe-stacks --stack-name iam-lab-jml --query "Stacks[0].Outputs[0].OutputValue" --output text)
 aws s3 cp 01-okta-lifecycle/sample/day1.csv "s3://$BUCKET/hr.csv"
 ```
 
-![Terminal: the deploy script ends with Successfully created/updated stack and the bucket name](images/aws-deploy.png)
-
-*From a real account, with the IDs replaced.*
-
-**Check it worked:** the script says `Successfully created/updated stack - iam-lab-jml`. The schedule is off and dry run is on until you change them.
+**Check it worked:** `aws s3 ls "s3://$BUCKET/"` lists `hr.csv`.
 
 ### Step 15: Test it by hand
 
@@ -604,6 +612,7 @@ Want the full 75-person company? Use the simulator (it has no user limit), the m
 | `active in HR but SUSPENDED in Okta` | A rehire, or Security blocked the account | Find out why, then unsuspend by hand if that's right |
 | Ximena is a `mover` again in Part B | You ran `day0.csv` after `day1.csv` | Expected: HR says Sales again. Run `day1.csv` |
 | AWS: `Parameter 'OktaOrgUrl' must match pattern` | `OKTA_ORG_URL` in `.env` isn't a plain `https://...okta.com` address | Remove anything after `okta.com`, then deploy again |
+| Lambda log: `404` or `Not Found` for the HR file | `hr.csv` isn't in the bucket | Upload it (Step 14.2) |
 | AWS: `Token has expired` | Your AWS sign-in ran out | `aws sso login --profile iam-lab --use-device-code` |
 | AWS sign-in opens a `127.0.0.1` page that never loads | The sign-in page is trying to reach the VM from your computer's browser | Press Ctrl+C and sign in again with `--use-device-code` |
 
