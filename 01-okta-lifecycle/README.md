@@ -575,6 +575,10 @@ aws lambda invoke --function-name iam-lab-jml /dev/stdout
 aws logs tail /aws/lambda/iam-lab-jml --since 2m --format short
 ```
 
+The first command should now say `"dry_run": false`:
+
+![Terminal: lambda invoke prints dry_run false, failures 0 and StatusCode 200](images/aws-lambda-invoke-live.png)
+
 **Check it worked:** the log shows `LIVE RUN` and `"result": "done"` for E1018. In Okta, **Directory → People → Ximena Walsh → Profile** shows the title Senior Security Analyst. The day after, `aws logs tail /aws/lambda/iam-lab-jml --since 24h --format short` shows the scheduled run too.
 
 ![CloudWatch log: live run updates Ximena's title, result done, 1 done, 0 failed](images/aws-lambda-live.png)
