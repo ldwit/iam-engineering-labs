@@ -612,7 +612,7 @@ Want the full 75-person company? Use the simulator (it has no user limit), the m
 | `active in HR but SUSPENDED in Okta` | A rehire, or Security blocked the account | Find out why, then unsuspend by hand if that's right |
 | Ximena is a `mover` again in Part B | You ran `day0.csv` after `day1.csv` | Expected: HR says Sales again. Run `day1.csv` |
 | AWS: `Parameter 'OktaOrgUrl' must match pattern` | `OKTA_ORG_URL` in `.env` isn't a plain `https://...okta.com` address | Remove anything after `okta.com`, then deploy again |
-| Lambda log: `404` or `Not Found` for the HR file | `hr.csv` isn't in the bucket | Upload it (Step 14.2) |
+| Lambda log: `HeadObject operation: Forbidden` | `hr.csv` isn't in the bucket. AWS says Forbidden, not Not Found, because the function isn't allowed to list the bucket | Upload it (Step 14.2) |
 | AWS: `Token has expired` | Your AWS sign-in ran out | `aws sso login --profile iam-lab --use-device-code` |
 | AWS sign-in opens a `127.0.0.1` page that never loads | The sign-in page is trying to reach the VM from your computer's browser | Press Ctrl+C and sign in again with `--use-device-code` |
 
