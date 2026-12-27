@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying (Step 14) works. The rest of Part C is written from the official docs and hasn't been run on a real account yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying and a first dry run (Steps 13 to 15) work. The daily schedule (Step 16) is written from the official docs and hasn't been run on a real account yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -537,6 +537,10 @@ aws logs tail /aws/lambda/iam-lab-jml --since 10m --format short
 ```
 
 **Check it worked:** the first command prints `{"dry_run": true, "failures": 0}`. If you finished Part B, the log says `Nothing to do: Okta already matches HR.`
+
+![CloudWatch log: dry run against Okta, Nothing to do, finished in about 6 seconds](images/aws-lambda-log.png)
+
+*From a real account, with the tenant number replaced. Lambda read the HR file, got the token and reached Okta. There was nothing to do because the VM had already made these changes.*
 
 To see it act, give Ximena a new job title and run it again:
 
