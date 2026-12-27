@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying, a dry run and a live run (Steps 13 to 16) work. The schedule has been turned on and paused again, but a run started by the timer hasn't been observed yet.
+**Status:** ✅ complete. Parts A, B and C have been run on a real Okta tenant and AWS account, and the screenshots come from those runs. Not yet seen: a sync started by the daily timer (it was tested by hand, then paused), and the optional cron step.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -592,7 +592,11 @@ bash 01-okta-lifecycle/aws/deploy.sh ScheduleState=DISABLED
 aws scheduler list-schedules --query "Schedules[].[Name,State]" --output table
 ```
 
-The table should show `DISABLED`. This only stops the timer: `DryRun` keeps its last value, so running the function by hand still makes real changes. To go back to previews as well, add `DryRun=true` to the deploy command.
+The table should show `DISABLED`:
+
+![Terminal: the daily schedule is listed as DISABLED](images/aws-schedule-paused.png)
+
+This only stops the timer: `DryRun` keeps its last value, so running the function by hand still makes real changes. To go back to previews as well, add `DryRun=true` to the deploy command.
 
 > **One source of truth:** Lambda now follows `hr.csv` in the bucket. If you also run `sync` on the VM with a different file, the two will keep undoing each other's changes. To change HR data from now on, upload a new `hr.csv`.
 
