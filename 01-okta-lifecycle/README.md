@@ -538,6 +538,10 @@ aws logs tail /aws/lambda/iam-lab-jml --since 10m --format short
 
 **Check it worked:** the first command prints `{"dry_run": true, "failures": 0}`. If you finished Part B, the log says `Nothing to do: Okta already matches HR.`
 
+![Terminal: lambda invoke prints dry_run true, failures 0 and StatusCode 200](images/aws-lambda-invoke.png)
+
+*The function's answer and the AWS CLI's own answer land on top of each other here, so a `{` is missing. That's harmless. If you see `FunctionError`, the run failed: read the log.*
+
 ![CloudWatch log: dry run against Okta, Nothing to do, finished in about 6 seconds](images/aws-lambda-log.png)
 
 *From a real account, with the tenant number replaced. Lambda read the HR file, got the token and reached Okta. There was nothing to do because the VM had already made these changes.*
