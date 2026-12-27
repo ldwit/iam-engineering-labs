@@ -2,7 +2,7 @@
 
 **Time:** about 4 hours (longer if everything is new to you, and that's fine)
 **Cost:** free, except AWS usage, which you will cap with a $5 budget alert
-**Status:** 🚧 draft
+**Status:** ✅ complete. Project 1 was built and run on a lab set up with this guide
 
 By the end of this guide you will have:
 
