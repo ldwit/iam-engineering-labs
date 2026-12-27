@@ -6,7 +6,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 set -a; . ../.env; set +a
-OKTA_ORG_URL="${OKTA_ORG_URL%/}"         # a trailing slash is fine in .env, but not in the template
+# Let jml.py read and tidy the address, so AWS gets exactly the one that works in Part B.
+OKTA_ORG_URL=$(env -u OKTA_ORG_URL -u OKTA_API_TOKEN python3 -c '
+import os, jml
+jml.load_env(jml.HERE.parent / ".env")
+print(jml.OktaClient(os.environ["OKTA_ORG_URL"], os.environ["OKTA_API_TOKEN"]).base)')
+echo "Okta address: $OKTA_ORG_URL"
 export AWS_DEFAULT_REGION="$AWS_REGION"  # the AWS CLI reads this name
 account=$(aws sts get-caller-identity --query Account --output text)
 code_bucket="iam-lab-code-${account}-${AWS_REGION}"
