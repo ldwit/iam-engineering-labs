@@ -527,6 +527,8 @@ aws s3 cp 01-okta-lifecycle/sample/day1.csv "s3://$BUCKET/hr.csv"
 
 **Check it worked:** `aws s3 ls "s3://$BUCKET/"` lists `hr.csv`.
 
+![Terminal: aws s3 ls shows hr.csv, 780 bytes](images/aws-hr-upload.png)
+
 ### Step 15: Test it by hand
 
 ```bash
