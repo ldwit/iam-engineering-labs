@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying, a dry run and a live run (Steps 13 to 16) work. Still to confirm: the first run started by the daily schedule.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying, a dry run and a live run (Steps 13 to 16) work. The schedule has been turned on and paused again, but a run started by the timer hasn't been observed yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -585,7 +585,14 @@ The first command should now say `"dry_run": false`:
 
 *From a real account, with the tenant number replaced. The same change that Step 15 planned is now `done`.*
 
-To pause the daily run, use `bash 01-okta-lifecycle/aws/deploy.sh ScheduleState=DISABLED`.
+**To pause the daily run:**
+
+```bash
+bash 01-okta-lifecycle/aws/deploy.sh ScheduleState=DISABLED
+aws scheduler list-schedules --query "Schedules[].[Name,State]" --output table
+```
+
+The table should show `DISABLED`. This only stops the timer: `DryRun` keeps its last value, so running the function by hand still makes real changes. To go back to previews as well, add `DryRun=true` to the deploy command.
 
 > **One source of truth:** Lambda now follows `hr.csv` in the bucket. If you also run `sync` on the VM with a different file, the two will keep undoing each other's changes. To change HR data from now on, upload a new `hr.csv`.
 
