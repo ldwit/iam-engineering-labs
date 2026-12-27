@@ -19,7 +19,7 @@ code_bucket="iam-lab-code-${account}-${AWS_REGION}"
 rm -rf package && mkdir package
 cp okta_client.py lifecycle.py jml.py lambda_function.py ../data/generate_hr.py package/
 
-aws s3api head-bucket --bucket "$code_bucket" 2>/dev/null || aws s3 mb "s3://$code_bucket"
+aws s3api head-bucket --bucket "$code_bucket" >/dev/null 2>&1 || aws s3 mb "s3://$code_bucket"
 aws cloudformation package --template-file aws/template.yaml \
   --s3-bucket "$code_bucket" --output-template-file package/packaged.yaml >/dev/null
 aws cloudformation deploy --stack-name iam-lab-jml \

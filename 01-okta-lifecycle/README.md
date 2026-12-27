@@ -1,6 +1,6 @@
 # Project 1: Okta joiner/mover/leaver automation
 
-**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). The AWS steps (Part C) are written from the official docs and have not been run on real accounts yet.
+**Status:** 🛠️ in progress. The code passes its tests against a local Okta simulator. On a real Okta tenant, the whole lifecycle works: joiners, a mover, a leaver, the safety stop, deactivation and matching audit logs (Steps 10 to 12, except the repeat run in 12.3). On a real AWS account, deploying (Step 14) works. The rest of Part C is written from the official docs and hasn't been run on a real account yet.
 **Time:** ~10 hours if everything is new. The practice run (Part A) takes about 30 minutes.
 **Cost:** $0. The optional AWS part stays within the free tier or costs a few cents.
 **Primers needed:** [IAM core concepts, Python basics, REST APIs and tokens, AWS basics](../docs/primers/README.md)
@@ -512,6 +512,10 @@ This packages the code and creates everything in `aws/template.yaml`. The last l
 BUCKET=$(aws cloudformation describe-stacks --stack-name iam-lab-jml --query "Stacks[0].Outputs[0].OutputValue" --output text)
 aws s3 cp 01-okta-lifecycle/sample/day1.csv "s3://$BUCKET/hr.csv"
 ```
+
+![Terminal: the deploy script ends with Successfully created/updated stack and the bucket name](images/aws-deploy.png)
+
+*From a real account, with the IDs replaced.*
 
 **Check it worked:** the script says `Successfully created/updated stack - iam-lab-jml`. The schedule is off and dry run is on until you change them.
 
