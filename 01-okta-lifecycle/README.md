@@ -675,16 +675,19 @@ DRY_RUN=false python3 01-okta-lifecycle/jml.py cleanup
 
 It deletes the lab's fake people and its 11 groups. It stops if it finds anyone in `iam-lab-managed` whose email isn't `@iamlab.example`.
 
-AWS (load `.env` as in Step 13 first):
+AWS (load `.env` as in Step 13 first). You can do this and still keep the Okta users for Project 2. Left alone and paused, the AWS part costs practically nothing, but it holds a copy of your Okta token:
 
 ```bash
 BUCKET=$(aws cloudformation describe-stacks --stack-name iam-lab-jml --query "Stacks[0].Outputs[0].OutputValue" --output text)
 aws s3 rm "s3://$BUCKET/hr.csv"          # a bucket must be empty before it can be deleted
 aws cloudformation delete-stack --stack-name iam-lab-jml
+aws cloudformation wait stack-delete-complete --stack-name iam-lab-jml   # returns when it's gone
 aws ssm delete-parameter --name /iam-lab/okta-api-token
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 aws s3 rb "s3://iam-lab-code-$ACCOUNT-$AWS_REGION" --force
 ```
+
+**Check it worked:** the last line says `remove_bucket`, and none of the commands printed an error.
 
 If you added a cron line, remove it with `crontab -e`.
 
