@@ -554,17 +554,32 @@ aws lambda invoke --function-name iam-lab-jml /dev/stdout
 aws logs tail /aws/lambda/iam-lab-jml --since 2m --format short
 ```
 
-The log shows one `update` for E1018, with `"result": "planned"`.
+**Check it worked:** the log shows one `update` for E1018, with `"result": "planned"`.
+
+![CloudWatch log: dry run plans one title update for Ximena, result planned](images/aws-lambda-planned-update.png)
+
+*Only the title differs, so only the title is updated. The JSON line is the audit record.*
 
 ### Step 16: Turn it on
+
+From here on, Lambda makes real changes in Okta. Check that you're happy with the plan from Step 15 first.
 
 ```bash
 bash 01-okta-lifecycle/aws/deploy.sh DryRun=false ScheduleState=ENABLED
 ```
 
-It now runs every day at 06:00 UTC, using the real date. To pause it, run the same command with `ScheduleState=DISABLED`.
+It now runs every day at 06:00 UTC, using the real date. You don't have to wait for that. Run it once now:
 
-**Check it worked:** the day after, `aws logs tail /aws/lambda/iam-lab-jml --since 24h --format short` shows a `LIVE RUN`.
+```bash
+aws lambda invoke --function-name iam-lab-jml /dev/stdout
+aws logs tail /aws/lambda/iam-lab-jml --since 2m --format short
+```
+
+**Check it worked:** the log shows `LIVE RUN` and `"result": "done"` for E1018. In Okta, **Directory → People → Ximena Walsh → Profile** shows the title Senior Security Analyst. The day after, `aws logs tail /aws/lambda/iam-lab-jml --since 24h --format short` shows the scheduled run too.
+
+To pause the daily run, use `bash 01-okta-lifecycle/aws/deploy.sh ScheduleState=DISABLED`.
+
+> **One source of truth:** Lambda now follows `hr.csv` in the bucket. If you also run `sync` on the VM with a different file, the two will keep undoing each other's changes. To change HR data from now on, upload a new `hr.csv`.
 
 ### Step 17: Or use cron on the VM
 
