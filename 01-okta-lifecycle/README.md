@@ -598,6 +598,8 @@ The table should show `DISABLED`. This only stops the timer: `DryRun` keeps its 
 
 ### Step 17: Or use cron on the VM
 
+**Skip this step if you did Steps 13 to 16.** Cron is the free alternative to AWS, not an addition to it. Running both means two schedules changing the same Okta accounts.
+
 Run `crontab -e` on the VM and add this line. It's a dry run; once you trust it, put `DRY_RUN=false` before `python3`.
 
 ```
