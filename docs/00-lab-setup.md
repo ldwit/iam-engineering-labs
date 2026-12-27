@@ -195,7 +195,7 @@ aws --version         # aws-cli/2.x
 ### 3.5 Connect the AWS CLI with SSO (no static keys)
 
 ```bash
-aws configure sso --profile iam-lab
+aws configure sso --profile iam-lab --use-device-code
 # SSO start URL: your AWS access portal URL from Step 1.3
 # SSO region: the Region you picked
 aws sts get-caller-identity --profile iam-lab
@@ -343,7 +343,7 @@ Run `python3 data/generate_hr.py --help` (or `generate --help`, `simulate --help
 | Login fails with your new password after an unattended install | The wizard's defaults were kept | Try `vboxuser` / `changeme`, then set your own with `passwd` |
 | `ssh: connect to host 127.0.0.1 port 2222: Connection refused` | No port-forward rule, or SSH server not installed/running | Check the rule in step 3.2; run step 3.3 on the VM |
 | `permission denied ... docker.sock` | Your user isn't in the `docker` group yet | `sudo usermod -aG docker $USER`, then log out and in |
-| `aws configure sso` can't open a browser | Server VM has no browser | Copy the URL and code it prints into a browser on your host |
+| `aws configure sso` can't open a browser | Server VM has no browser | Add `--use-device-code`, then open the address it prints in the browser on your host and approve the code |
 | `python3: can't open file '.../data/generate_hr.py'` | You're not in the repo folder | `cd ~/iam-engineering-labs` first |
 | `already exists. Use --force` | `generate` won't overwrite your HR file | Add `--force`, or use `simulate` to change the file instead |
 | Okta API returns `403` | Token's admin role is too limited | Check the admin role of `svc-iam-automation` |
