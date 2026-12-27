@@ -599,6 +599,7 @@ Want the full 75-person company? Use the simulator (it has no user limit), the m
 | `an Okta account with this login already exists` | Someone made the account outside this script | Find out who owns it before you add it to `iam-lab-managed` |
 | `active in HR but SUSPENDED in Okta` | A rehire, or Security blocked the account | Find out why, then unsuspend by hand if that's right |
 | Ximena is a `mover` again in Part B | You ran `day0.csv` after `day1.csv` | Expected: HR says Sales again. Run `day1.csv` |
+| AWS: `Parameter 'OktaOrgUrl' must match pattern` | `OKTA_ORG_URL` in `.env` isn't a plain `https://...okta.com` address | Remove anything after `okta.com`, then deploy again |
 | AWS: `Token has expired` | Your AWS sign-in ran out | `aws sso login --profile iam-lab --use-device-code` |
 | AWS sign-in opens a `127.0.0.1` page that never loads | The sign-in page is trying to reach the VM from your computer's browser | Press Ctrl+C and sign in again with `--use-device-code` |
 

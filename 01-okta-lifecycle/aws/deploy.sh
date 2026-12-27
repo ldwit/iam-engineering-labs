@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 set -a; . ../.env; set +a
+OKTA_ORG_URL="${OKTA_ORG_URL%/}"         # a trailing slash is fine in .env, but not in the template
 export AWS_DEFAULT_REGION="$AWS_REGION"  # the AWS CLI reads this name
 account=$(aws sts get-caller-identity --query Account --output text)
 code_bucket="iam-lab-code-${account}-${AWS_REGION}"
