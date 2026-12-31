@@ -149,18 +149,26 @@ You'll go back and forth between two browser tabs. Sign in to the Okta Admin Con
 
 ### Step 4: Add the AWS app in Okta
 
+#### 4.1 Add the app
+
 1. In Okta: **Applications → Applications → Browse App Catalog**.
 2. Search for **AWS IAM Identity Center**, choose it, then **Add Integration**. Keep the defaults and finish.
 
    ![The AWS IAM Identity Center page in Okta's app catalog, tagged SAML and SCIM, with an Add Integration button](images/okta-app-catalog.png)
 
    *Check for the **SAML** and **SCIM** tags. Okta has other AWS apps with similar names, and this project needs both.*
-3. Open the app's **Sign On** tab and find the metadata. Okta shows it in one of two ways:
-   - **A Metadata URL**, in the **SAML 2.0** section under **Metadata details**. Choose **Copy** next to it and open the address in a new browser tab.
-   - **An Actions menu**, next to the active certificate under **SAML Signing Certificates**. Choose **View IdP metadata**.
+#### 4.2 Save the metadata file
 
-   Don't use **Download** next to **Signing Certificate**. That's only the certificate, and AWS wants the whole metadata file.
-4. A page of XML opens. Save it (Ctrl+S) as `metadata.xml` on your computer.
+AWS needs one file from Okta, called `metadata.xml`. There's no download button for it: you open a web page and save it.
+
+1. Open the app's **Sign On** tab.
+2. In the **SAML 2.0** section, find **Metadata URL** and click the **Copy** next to it.
+3. Paste the address into a new browser tab. A page of XML code opens.
+4. Press **Ctrl+S** and save it as `metadata.xml` on your own computer, not on the VM. You'll upload it from your browser in Step 5.
+
+> **Don't use the Download or Copy buttons next to Signing Certificate.** They give you only the certificate, and AWS needs the whole file.
+>
+> **No Metadata URL?** Scroll down to **SAML Signing Certificates**. On the **Active** row, choose **Actions → View IdP metadata**. It opens the same page, so carry on from 4.
 
 **Check it worked:** open `metadata.xml` in a text editor. It contains `EntityDescriptor` near the top.
 
