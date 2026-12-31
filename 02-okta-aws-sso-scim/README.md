@@ -205,11 +205,11 @@ Now give Okta the two values:
 
 1. In AWS, on your provider's page (**IAM Identity Center → Settings → Identity source → Okta-IAM-Lab**), choose **Manage provisioning**. On older screens it's **Settings → Automatic provisioning → Enable**.
 2. Copy the **SCIM endpoint**. Then choose **Generate token** and copy the **access token**. **AWS shows the token only once.**
-3. In Okta, open the app's **Provisioning** tab, then **Integration → Edit** (it may say **Configure API Integration**), and tick **Enable API integration**.
+3. In Okta, open the app's **Provisioning** tab, then **Integration → Edit** (it may say **Configure API Integration**), and tick **Enable API integration**. Untick **Import Groups**: it copies groups from AWS into Okta, and here Okta is the one that decides.
 4. Paste the SCIM endpoint into **Base URL**. If it ends with `/`, delete that last character.
 5. Paste the token into **API Token**, then choose **Test API Credentials**.
 6. When it says it was verified successfully, save.
-7. Still in **Provisioning**, open **To App → Edit**. Turn on **Create Users**, **Update User Attributes** and **Deactivate Users**, and save.
+7. Still in **Provisioning**, open **To App → Edit**. Turn on **Create Users**, **Update User Attributes** and **Deactivate Users**, and save. If you see **Sync Password**, leave it off.
 
 **Check it worked:** **To App** shows all three as enabled.
 
