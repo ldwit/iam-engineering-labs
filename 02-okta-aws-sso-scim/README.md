@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. It hasn't been run on a real tenant yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Step 1 has been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -98,6 +98,10 @@ python3 02-okta-aws-sso-scim/check_access.py --hr 01-okta-lifecycle/sample/day1.
 ```
 
 **Check it worked:** the last command ends with `4 problem(s), 1 to review`. The four problems are the people who should have AWS access and don't yet. The account to review is your own AWS user, which HR has never heard of. This is your "before" picture.
+
+![Terminal: check_access.py lists four people missing their AWS access and one AWS user that isn't in the HR file](images/check-access-before.png)
+
+*From a real account. None of the lab people exist in AWS yet, so the four in Security and Engineering are missing their group and permission set. `iam--lab-test` is the admin user from the lab setup.*
 
 ### Step 2: Protect your way back in
 
