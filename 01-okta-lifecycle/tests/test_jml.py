@@ -58,6 +58,14 @@ def test_joiners_get_account_and_birthright_groups(okta, client, live):
     assert groups == {"iam-lab-managed", "dept-engineering"}
 
 
+def test_accounts_without_a_display_name_get_one(okta, client, live):
+    run(client, DAY0)
+    user, _ = person(okta, "E1010")
+    assert user["profile"].pop("displayName") == "Kai Chen"  # like accounts made before Project 2
+    _, log = run(client, DAY0)
+    assert kinds(log) == [("update", "E1010")] and user["profile"]["displayName"] == "Kai Chen"
+
+
 def test_dry_run_changes_nothing(okta, client, live, monkeypatch):
     monkeypatch.setenv("DRY_RUN", "true")
     okta.requests.clear()

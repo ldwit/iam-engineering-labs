@@ -1,0 +1,10 @@
+{
+  "department_to_group": {
+    "Security": "aws-readonly",
+    "Engineering": "aws-poweruser"
+  },
+  "group_to_permission_set": {
+    "aws-readonly": "ReadOnlyAccess",
+    "aws-poweruser": "LabPowerUser"
+  }
+}

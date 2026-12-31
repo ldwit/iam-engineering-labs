@@ -56,8 +56,15 @@ def contact_email(row: dict, lab_mailbox: str) -> str:
     return f"{name}+{row['employee_id'].lower()}@{domain}"
 
 
+def hr_profile(row: dict) -> dict:
+    """What HR says the Okta profile should be. An empty value means "clear it"."""
+    profile = {okta: row[hr] or None for hr, okta in PROFILE_MAP.items()}
+    # AWS refuses to create anyone who has no display name (Project 2)
+    return profile | {"displayName": f"{row['first_name']} {row['last_name']}"}
+
+
 def okta_profile(row: dict, lab_mailbox: str) -> dict:
-    profile = {okta: row[hr] for hr, okta in PROFILE_MAP.items() if row[hr]}
+    profile = {name: value for name, value in hr_profile(row).items() if value}
     return profile | {"login": row["email"], "email": contact_email(row, lab_mailbox),
                       "employeeNumber": row["employee_id"]}
 
@@ -116,8 +123,8 @@ def _worker(row: dict, user: dict | None, today: date, lab_mailbox: str) -> Acti
 
     old_groups = user["dept_groups"]
     # A cleared manager is sent as null, which empties the attribute in Okta.
-    changes = {okta: row[hr] or None for hr, okta in PROFILE_MAP.items()
-               if (row[hr] or None) != (user["profile"].get(okta) or None)}
+    changes = {name: value for name, value in hr_profile(row).items()
+               if value != (user["profile"].get(name) or None)}
     # Remove old access first: if a later step fails, the person has too little
     # access (they will tell you) instead of too much (nobody will).
     steps = [("remove_group", g) for g in sorted(old_groups - {group})]

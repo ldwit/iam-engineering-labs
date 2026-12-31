@@ -24,4 +24,7 @@
 | **Dormant account** | An account not used for a long time (e.g. 90 days) |
 | **Non-human identity** | Service accounts, API keys, bots, workloads |
 | **Permission set** | In AWS IAM Identity Center, a reusable set of permissions assigned to users/groups on accounts |
+| **Group push** | Okta copies a group and its members into an app and keeps the copy up to date |
+| **Identity source** | Where AWS IAM Identity Center gets its people from: its own list, or an IdP such as Okta |
+| **Break-glass account** | An emergency way in that works when the IdP doesn't. Locked away, tested, and watched |
 | **Source of truth** | The authoritative system for identity data, usually HR |

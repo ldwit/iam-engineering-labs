@@ -262,7 +262,7 @@ python3 -m venv .venv
 .venv/bin/pytest -q
 ```
 
-**Check it worked:** the last line says `32 passed`. The tests in `tests/test_jml.py` read like a list of rules, so they're a good way to learn what the script promises.
+**Check it worked:** the last line says `50 passed` (or more, as projects are added) and nothing failed. The tests in `tests/test_jml.py` read like a list of rules, so they're a good way to learn what the script promises.
 
 Stop the simulator with Ctrl+C in the first terminal. **Close the second terminal** so its simulator settings are gone.
 

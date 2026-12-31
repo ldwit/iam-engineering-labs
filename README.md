@@ -4,7 +4,7 @@ Hands-on Identity and Access Management (IAM) labs you can build for free (or ne
 
 The labs are written for someone with **no prior hands-on experience** with Okta, AWS, Python, Docker or identity governance tools. If you can follow instructions and copy-paste commands, you can complete them.
 
-> **Status:** work in progress. Project 1 is complete; Projects 2 to 4 are next. Each project folder shows its current status at the top of its README.
+> **Status:** work in progress. Project 1 is complete, Project 2 is in progress, and Projects 3 and 4 are next. Each project folder shows its current status at the top of its README.
 
 ---
 
