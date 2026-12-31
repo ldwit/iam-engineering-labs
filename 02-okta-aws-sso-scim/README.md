@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Step 1 and the sync in Step 3 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1, 3 and 4, and the AWS half of Step 5, have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -180,12 +180,16 @@ AWS needs one file from Okta, called `metadata.xml`. There's no download button 
 **Do Steps 5 to 8 in one sitting.** This is where the old way of signing in stops.
 
 1. In AWS: **IAM Identity Center → Settings → Actions → Change identity source**. This isn't the same as **IAM → Identity providers**, which is a different service.
-2. Choose **External identity provider**, then **Next**. If AWS asks for an **Identity provider name**, enter `Okta-IAM-Lab`. It's only a label. If it asks for an **Authentication scope**, choose **Restrict**.
+2. Choose **External identity provider**, then **Next**. If AWS asks for an **Identity provider name**, enter `Okta-IAM-Lab`. It's only a label.
 3. Copy two values from **Service provider metadata** into a note. If you're offered IPv4-only and dual-stack addresses, use IPv4-only.
    - **IAM Identity Center Assertion Consumer Service (ACS) URL**
    - **IAM Identity Center issuer URL**
 4. Under **Identity provider metadata**, find **IdP SAML metadata** and choose `metadata.xml`. Leave the certificate field and the other fields empty, because the file already contains the certificate and the addresses. Then choose **Next**.
-5. Read the summary, type `ACCEPT`, and choose **Change identity source**.
+5. Read the summary, type `ACCEPT`, and choose **Change identity source**. AWS opens the page of your new provider:
+
+   ![AWS page for the provider Okta-IAM-Lab: identity source changed to an external identity provider, SAML 2.0, provisioning Manual](images/aws-identity-source-changed.png)
+
+   *From a real account, with the IDs hidden. **Provisioning method** says Manual until SCIM is on (Step 6). Leave **Authentication scope** as it is for now.*
 
 Now give Okta the two values:
 
@@ -199,8 +203,8 @@ Now give Okta the two values:
 
 ### Step 6: Turn on SCIM
 
-1. In AWS: **IAM Identity Center → Settings → Automatic provisioning → Enable**.
-2. Copy the **SCIM endpoint** and the **Access token** (choose **Show token**). **AWS shows the token only once.**
+1. In AWS, on your provider's page (**IAM Identity Center → Settings → Identity source → Okta-IAM-Lab**), choose **Manage provisioning**. On older screens it's **Settings → Automatic provisioning → Enable**.
+2. Copy the **SCIM endpoint**. Then choose **Generate token** and copy the **access token**. **AWS shows the token only once.**
 3. In Okta, open the app's **Provisioning** tab, then **Integration → Edit** (it may say **Configure API Integration**), and tick **Enable API integration**.
 4. Paste the SCIM endpoint into **Base URL**. If it ends with `/`, delete that last character.
 5. Paste the token into **API Token**, then choose **Test API Credentials**.
