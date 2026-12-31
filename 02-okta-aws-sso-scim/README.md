@@ -151,6 +151,10 @@ You'll go back and forth between two browser tabs. Sign in to the Okta Admin Con
 
 1. In Okta: **Applications → Applications → Browse App Catalog**.
 2. Search for **AWS IAM Identity Center**, choose it, then **Add Integration**. Keep the defaults and finish.
+
+   ![The AWS IAM Identity Center page in Okta's app catalog, tagged SAML and SCIM, with an Add Integration button](images/okta-app-catalog.png)
+
+   *Check for the **SAML** and **SCIM** tags. Okta has other AWS apps with similar names, and this project needs both.*
 3. Open the app's **Sign On** tab. Under **SAML Signing Certificates**, find the active certificate, then **Actions → View IdP metadata**.
 4. A page of XML opens. Save it (Ctrl+S) as `metadata.xml` on your computer.
 
