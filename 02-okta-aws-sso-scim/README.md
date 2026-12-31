@@ -155,7 +155,11 @@ You'll go back and forth between two browser tabs. Sign in to the Okta Admin Con
    ![The AWS IAM Identity Center page in Okta's app catalog, tagged SAML and SCIM, with an Add Integration button](images/okta-app-catalog.png)
 
    *Check for the **SAML** and **SCIM** tags. Okta has other AWS apps with similar names, and this project needs both.*
-3. Open the app's **Sign On** tab. Under **SAML Signing Certificates**, find the active certificate, then **Actions → View IdP metadata**.
+3. Open the app's **Sign On** tab and find the metadata. Okta shows it in one of two ways:
+   - **A Metadata URL**, in the **SAML 2.0** section under **Metadata details**. Choose **Copy** next to it and open the address in a new browser tab.
+   - **An Actions menu**, next to the active certificate under **SAML Signing Certificates**. Choose **View IdP metadata**.
+
+   Don't use **Download** next to **Signing Certificate**. That's only the certificate, and AWS wants the whole metadata file.
 4. A page of XML opens. Save it (Ctrl+S) as `metadata.xml` on your computer.
 
 **Check it worked:** open `metadata.xml` in a text editor. It contains `EntityDescriptor` near the top.
