@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Step 1 has been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Step 1 and the sync in Step 3 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -136,6 +136,10 @@ DRY_RUN=false python3 01-okta-lifecycle/jml.py sync --hr 01-okta-lifecycle/sampl
 HR doesn't manage **your** account, so check it by hand: **Directory → People →** your account **→ Profile → Edit**. Fill in **Display name** if it's empty, and save.
 
 **Check it worked:** the run ends with `0 failed`, a second preview says `Nothing to do`, and your own profile has a display name.
+
+![Terminal: live run adds displayName for six people, 6 done, 0 failed](images/display-name-sync.png)
+
+*From a real tenant, with the tenant number replaced. Ximena's title changes too because of Project 1's Part C.*
 
 ---
 
