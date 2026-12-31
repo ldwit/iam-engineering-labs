@@ -179,8 +179,8 @@ AWS needs one file from Okta, called `metadata.xml`. There's no download button 
 
 **Do Steps 5 to 8 in one sitting.** This is where the old way of signing in stops.
 
-1. In AWS: **IAM Identity Center → Settings → Actions → Change identity source**.
-2. Choose **External identity provider**, then **Next**.
+1. In AWS: **IAM Identity Center → Settings → Actions → Change identity source**. This isn't the same as **IAM → Identity providers**, which is a different service.
+2. Choose **External identity provider**, then **Next**. If AWS asks for an **Identity provider name**, enter `Okta-IAM-Lab`. It's only a label. If it asks for an **Authentication scope**, choose **Restrict**.
 3. Copy two values from **Service provider metadata** into a note. If you're offered IPv4-only and dual-stack addresses, use IPv4-only.
    - **IAM Identity Center Assertion Consumer Service (ACS) URL**
    - **IAM Identity Center issuer URL**
