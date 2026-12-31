@@ -209,7 +209,7 @@ Now give Okta the two values:
 4. Paste the SCIM endpoint into **Base URL**. If it ends with `/`, delete that last character.
 5. Paste the token into **API Token**, then choose **Test API Credentials**.
 6. When it says it was verified successfully, save.
-7. Still in **Provisioning**, open **To App → Edit**. Turn on **Create Users**, **Update User Attributes** and **Deactivate Users**, and save. If you see **Sync Password**, leave it off.
+7. Still in **Provisioning**, open **To App → Edit**. Turn on **Create Users**, **Update User Attributes** and **Deactivate Users**, and save. Untick **Set password when creating new users**, and leave **Sync Password** off if you see it: people sign in through Okta, so AWS never needs a password.
 
 **Check it worked:** **To App** shows all three as enabled.
 
