@@ -157,6 +157,7 @@ You'll go back and forth between two browser tabs. Sign in to the Okta Admin Con
    ![The AWS IAM Identity Center page in Okta's app catalog, tagged SAML and SCIM, with an Add Integration button](images/okta-app-catalog.png)
 
    *Check for the **SAML** and **SCIM** tags. Okta has other AWS apps with similar names, and this project needs both.*
+
 #### 4.2 Save the metadata file
 
 AWS needs one file from Okta, called `metadata.xml`. There's no download button for it: you open a web page and save it.
@@ -183,7 +184,7 @@ AWS needs one file from Okta, called `metadata.xml`. There's no download button 
 3. Copy two values from **Service provider metadata** into a note. If you're offered IPv4-only and dual-stack addresses, use IPv4-only.
    - **IAM Identity Center Assertion Consumer Service (ACS) URL**
    - **IAM Identity Center issuer URL**
-4. Under **Identity provider metadata**, choose `metadata.xml`, then **Next**.
+4. Under **Identity provider metadata**, find **IdP SAML metadata** and choose `metadata.xml`. Leave the certificate field and the other fields empty, because the file already contains the certificate and the addresses. Then choose **Next**.
 5. Read the summary, type `ACCEPT`, and choose **Change identity source**.
 
 Now give Okta the two values:
