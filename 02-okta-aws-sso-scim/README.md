@@ -344,6 +344,21 @@ In Okta: **Directory → Groups → Rules → Add Rule**. Create two:
 | `Security gets AWS read-only` | Group membership includes any of: `dept-security` | `aws-readonly` |
 | `Engineering gets AWS power user` | Group membership includes any of: `dept-engineering` | `aws-poweruser` |
 
+For each rule:
+
+1. Enter the name.
+2. Next to **IF**, keep **Use basic condition** and change the first dropdown from **User attribute** to **Group membership**. Choose **includes any of the following**, then pick the department group.
+3. Next to **THEN Assign to**, pick the AWS group. Leave **EXCEPT** empty.
+4. **Test it before you save.** In the **Preview** box, enter someone who should match and someone who shouldn't:
+
+   | Rule | Should match | Shouldn't match |
+   |------|--------------|-----------------|
+   | Security | `grace.kim@iamlab.example` | `omar.hughes@iamlab.example` |
+   | Engineering | `omar.ibrahim@iamlab.example` | `grace.kim@iamlab.example` |
+5. Save.
+
+> **Don't leave the dropdown on User attribute.** `login equals dept-security` looks for a person with that login name. It matches nobody, and Okta doesn't warn you.
+
 If the basic condition doesn't offer groups, choose **Use Okta Expression Language** and enter `isMemberOfGroupName("dept-security")` or `isMemberOfGroupName("dept-engineering")`.
 
 New rules are inactive. For each one, choose **Actions → Activate**.
