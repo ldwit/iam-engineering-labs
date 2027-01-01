@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 11 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 12 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -466,6 +466,10 @@ AWS access in us-east-1 compared with day1.csv on 2026-12-01
 
 **Check it worked:** it ends with `0 problem(s), 2 to review`. The two to review are you and your old AWS user.
 
+![Terminal output of check_access.py after the setup: 0 problems, 2 to review](images/check-access-after.png)
+
+*From a real account, with the username replaced. Compare it with the 4 problems in Step 1.*
+
 ---
 
 ## Part D: Prove it with one person
@@ -474,7 +478,7 @@ You'll follow Grace through a whole career: Security, then Engineering, then gon
 
 ### Step 13: Sign in as Grace
 
-Grace's password is random and unknown, so set a temporary one. In Okta: **Directory → People → Grace Kim → Reset or Remove password → Create a temporary password → Reset password**. Copy it.
+Grace's password is random and unknown, so set a temporary one. In the Okta Admin Console: **Directory → People → Grace Kim → Reset or Remove password → Create a temporary password → Reset password**. Copy it.
 
 1. Open a **new** private browser window and go to your AWS access portal URL.
 2. Sign in to Okta as `grace.kim@iamlab.example` with the temporary password, then choose a new one.
