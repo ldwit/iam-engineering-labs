@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1, 3 and 4, and the AWS half of Step 5, have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 8.3 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -275,7 +275,11 @@ Keep the old window open. In a **private** browser window:
 2. Sign in with **your own Okta username**, not your old AWS user.
 3. Click the AWS account, then **AdministratorAccess**.
 
-**Check it worked:** the AWS console opens.
+**Check it worked:** the AWS console opens, and the top right corner shows `AdministratorAccess/` followed by your Okta username.
+
+![Top right corner of the AWS console showing AdministratorAccess and the Okta username](images/aws-console-as-okta-user.png)
+
+*From a real account, with the details replaced. The console may open in a different Region from your Identity Center, as it did here. Switch the Region before you open IAM Identity Center again.*
 
 #### 8.4 Move the AWS CLI to your new sign-in
 
