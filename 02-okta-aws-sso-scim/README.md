@@ -436,6 +436,14 @@ In AWS: **IAM Identity Center → AWS accounts**. Tick your account and choose *
 
 You only need to tick the group once, in the top **Groups** list. The **Selected users and groups** box below it is a summary of what you've picked.
 
+Now click your account's name to see everyone who can reach it:
+
+![AWS account page listing the assigned users and groups with their permission sets](images/aws-assignments.png)
+
+*From a real account, with the username replaced.*
+
+**Look for your Okta user in this list with the type User.** In this run it was there, with `AdministratorAccess` given directly as well as through `aws-admin`. That's a leftover worth removing: taking you out of `aws-admin` in Okta wouldn't remove the direct access. First check that you're a member of `aws-admin` under **Groups**. Then select the user's row and choose **Remove access**. Leave your old AWS user alone, because you need it to go back.
+
 Then compare AWS with HR:
 
 ```bash
