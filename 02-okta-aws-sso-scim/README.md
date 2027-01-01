@@ -430,6 +430,10 @@ In AWS: **IAM Identity Center → AWS accounts**. Tick your account and choose *
 | `aws-readonly` | `ReadOnlyAccess` |
 | `aws-poweruser` | `LabPowerUser` |
 
+![AWS Select users and groups page with aws-readonly ticked; groups created by SCIM](images/aws-assign-group.png)
+
+*From a real account, with the account name replaced. **Created by SCIM** means the group came from Okta.*
+
 Then compare AWS with HR:
 
 ```bash
