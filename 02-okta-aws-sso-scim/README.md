@@ -434,6 +434,8 @@ In AWS: **IAM Identity Center → AWS accounts**. Tick your account and choose *
 
 *From a real account, with the account name replaced. **Created by SCIM** means the group came from Okta.*
 
+You only need to tick the group once, in the top **Groups** list. The **Selected users and groups** box below it is a summary of what you've picked.
+
 Then compare AWS with HR:
 
 ```bash
