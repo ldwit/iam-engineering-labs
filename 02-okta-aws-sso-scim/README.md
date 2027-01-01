@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 9 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 11 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -407,6 +407,8 @@ In the AWS console, open **IAM Identity Center → Users**. Wait until the six l
 
 **Check it worked:** the **Push Groups** tab shows `aws-admin`, `aws-readonly` and `aws-poweruser`, all **Active**.
 
+![Push Groups tab of the AWS app in Okta, with aws-admin, aws-poweruser and aws-readonly all Active](images/okta-push-groups-active.png)
+
 #### 11.4 In AWS: check that the groups arrived
 
 In the AWS console, open **IAM Identity Center → Groups**.
@@ -421,7 +423,7 @@ In the AWS console, open **IAM Identity Center → Groups**.
 
 ### Step 12: Connect groups to permission sets
 
-In AWS: **IAM Identity Center → AWS accounts**. Tick your account and choose **Assign users or groups**. Do this twice:
+In AWS: **IAM Identity Center → AWS accounts**. Tick your account and choose **Assign users or groups**. Do this twice, one group at a time. If you pick both groups and both permission sets together, each group gets both:
 
 | Group | Permission set |
 |-------|----------------|
