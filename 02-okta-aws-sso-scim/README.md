@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 8.3 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 8 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -292,6 +292,14 @@ aws sts get-caller-identity
 ```
 
 If `$AWS_PROFILE` is empty because this is a new terminal, load your settings again first (Step 1).
+
+```
+{
+    "UserId": "AROAEXAMPLEID:you@your-domain.com",
+    "Account": "111122223333",
+    "Arn": "arn:aws:sts::111122223333:assumed-role/AWSReservedSSO_AdministratorAccess_0123456789abcdef/you@your-domain.com"
+}
+```
 
 **Check it worked:** the `Arn` in the last command ends with your **Okta username**. Only now is it safe to close the old window.
 
