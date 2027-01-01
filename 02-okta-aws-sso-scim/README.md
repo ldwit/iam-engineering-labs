@@ -377,6 +377,10 @@ New rules are inactive. For each one, choose **Actions → Activate**.
 2. In AWS, open **IAM Identity Center → Users**. Wait until the six lab people appear.
 3. In the Okta app: **Push Groups → Find groups by name**. Push `aws-readonly`, then `aws-poweruser`.
 
+   ![Okta Push groups by name: aws-readonly, No match found, Create Group](images/okta-push-group.png)
+
+   ***No match found** isn't an error. AWS doesn't have this group yet, so Okta offers to create it. Keep **Create Group** and save.*
+
 **Check it worked:** both groups say **Active** in Okta. In AWS, **Groups → aws-readonly** lists three people and `aws-poweruser` lists one.
 
 > **Why assign one group and push different ones?** Okta doesn't support using [the same group for both](https://help.okta.com/en-us/content/topics/users-groups-profiles/app-assignments-group-push.htm). Assigning creates the **person** in AWS. Pushing creates the **group** and its members.
