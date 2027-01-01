@@ -347,7 +347,7 @@ In Okta: **Directory → Groups → Rules → Add Rule**. Create two:
 For each rule:
 
 1. Enter the name.
-2. Next to **IF**, keep **Use basic condition** and change the first dropdown from **User attribute** to **Group membership**. Choose **includes any of the following**, then pick the department group.
+2. Next to **IF**, keep **Use basic condition** and change the first dropdown from **User attribute** to **Group membership**. It now reads **includes any of the following**. Pick the department group.
 3. Next to **THEN Assign to**, pick the AWS group. Leave **EXCEPT** empty.
 4. **Test it before you save.** In the **Preview** box, enter someone who should match and someone who shouldn't:
 
@@ -356,6 +356,8 @@ For each rule:
    | Security | `grace.kim@iamlab.example` | `omar.hughes@iamlab.example` |
    | Engineering | `omar.ibrahim@iamlab.example` | `grace.kim@iamlab.example` |
 5. Save.
+
+![Okta Add Rule form: group membership includes dept-security, assign to aws-readonly](images/okta-group-rule.png)
 
 > **Don't leave the dropdown on User attribute.** `login equals dept-security` looks for a person with that login name. It matches nobody, and Okta doesn't warn you.
 
