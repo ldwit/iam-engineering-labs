@@ -233,15 +233,23 @@ Open `aws-admin` and assign **your own account** to it. Leave the other two empt
 
 ### Step 8: Get your own admin access working first
 
-1. In the Okta app, open **Assignments → Assign → Assign to People**. Choose **your own account**, then **Save and Go Back**, then **Done**.
+Nothing here is for the root user. You're giving **your own Okta user** (the one you use for the Admin Console) administrator access **to** your AWS account.
+
+1. In the Okta app, open **Assignments → Assign → Assign to People**. Choose **your own Okta user**, then **Save and Go Back**, then **Done**.
 2. Open **Push Groups → Push Groups → Find groups by name**. Enter `aws-admin`, keep **Push group memberships immediately** ticked, and save.
 3. Wait for its status to say **Active**.
-4. In your open AWS window: **IAM Identity Center → AWS accounts**. Tick your account, then **Assign users or groups**. On the **Groups** tab choose `aws-admin`, then **Next**, tick `AdministratorAccess`, **Next**, **Submit**.
+4. In your open AWS window: **IAM Identity Center → AWS accounts**. Tick the AWS account (it's listed by its name and 12-digit number), then **Assign users or groups**. On the **Groups** tab choose `aws-admin`, then **Next**, tick `AdministratorAccess`, **Next**, **Submit**.
+
+If your AWS window has expired, sign in as the root user for part 4 only, then sign out of root.
 
 Now test it **without closing your old window**:
 
-5. Open a private browser window and go to your AWS access portal URL. It should send you to Okta. Sign in as yourself.
-6. Open your account, then **AdministratorAccess**.
+5. Open a private browser window and go to your AWS access portal URL. It should send you to Okta. Sign in with your own Okta user:
+
+   ![Okta sign-in page with the heading Connecting to AWS](images/okta-sign-in-to-aws.png)
+
+   *The AWS portal address now leads to Okta. That's the SAML connection working.*
+6. Open the AWS account, then **AdministratorAccess**.
 
 Then move the CLI over to your new sign-in. Approve the code **in that private window**, so it uses your Okta sign-in and not the old one:
 
