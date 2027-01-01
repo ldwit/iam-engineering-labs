@@ -155,6 +155,13 @@ HR doesn't manage **your** account, so check it by hand: **Directory → People 
 | **The AWS account** | The place you get into. It has a name and a 12-digit number | You can't sign in **as** it. You click on it after you've signed in |
 | **The automation account** | `svc-iam-automation`, which runs the Project 1 script | Never for AWS |
 
+**Second, two things share one name.** From here on, every step says which one it means:
+
+| The guide says | What it is | How to get there |
+|----------------|------------|------------------|
+| **The AWS app in Okta** | Okta's side of the connection | Okta Admin Console → **Applications → Applications → AWS IAM Identity Center** |
+| **IAM Identity Center in AWS** | The AWS service itself | AWS console → search for **IAM Identity Center**, in your Region |
+
 You'll go back and forth between two browser tabs. Sign in to the Okta Admin Console as **yourself**, not the automation account.
 
 ### Step 4: Add the AWS app in Okta
@@ -172,7 +179,7 @@ You'll go back and forth between two browser tabs. Sign in to the Okta Admin Con
 
 AWS needs one file from Okta, called `metadata.xml`. There's no download button for it: you open a web page and save it.
 
-1. Open the app's **Sign On** tab.
+1. In the Okta Admin Console, open **Applications → Applications → AWS IAM Identity Center**, then its **Sign On** tab.
 2. In the **SAML 2.0** section, find **Metadata URL** and click the **Copy** next to it.
 3. Paste the address into a new browser tab. A page of XML code opens.
 4. Press **Ctrl+S** and save it as `metadata.xml` on your own computer, not on the VM. You'll upload it from your browser in Step 5.
@@ -203,7 +210,7 @@ AWS needs one file from Okta, called `metadata.xml`. There's no download button 
 
 Now give Okta the two values:
 
-6. In Okta, open the app's **Sign On** tab and choose **Edit**.
+6. In the Okta Admin Console, open **Applications → Applications → AWS IAM Identity Center**, then the **Sign On** tab, and choose **Edit**.
 7. Under **Advanced Sign-on Settings**, paste the **ACS URL** and the **Issuer URL**.
 8. Set **Application username format** to **Okta username**, and save.
 
@@ -215,7 +222,7 @@ Now give Okta the two values:
 
 1. In AWS, on your provider's page (**IAM Identity Center → Settings → Identity source → Okta-IAM-Lab**), choose **Manage provisioning**. On older screens it's **Settings → Automatic provisioning → Enable**.
 2. Copy the **SCIM endpoint**. Then choose **Generate token** and copy the **access token**. **AWS shows the token only once.**
-3. In Okta, open the app's **Provisioning** tab, then **Integration → Edit** (it may say **Configure API Integration**), and tick **Enable API integration**. Untick **Import Groups**: it copies groups from AWS into Okta, and here Okta is the one that decides. Okta warns that groups from this app will be deleted. That's safe on a new connection, because nothing has been imported and your own Okta groups aren't included. Choose **Continue**.
+3. In the Okta Admin Console, open **Applications → Applications → AWS IAM Identity Center**, then the **Provisioning** tab, then **Integration → Edit** (it may say **Configure API Integration**), and tick **Enable API integration**. Untick **Import Groups**: it copies groups from AWS into Okta, and here Okta is the one that decides. Okta warns that groups from this app will be deleted. That's safe on a new connection, because nothing has been imported and your own Okta groups aren't included. Choose **Continue**.
 4. Paste the SCIM endpoint into **Base URL**. If it ends with `/`, delete that last character.
 5. Paste the token into **API Token**, then choose **Test API Credentials**.
 6. When it says it was verified successfully, save.
@@ -247,7 +254,7 @@ You're giving **your own Okta user** administrator access **to** your AWS accoun
 
 #### 8.1 In Okta: send yourself and the group to AWS
 
-1. Open the AWS app, then **Assignments → Assign → Assign to People**. Choose your own Okta user, then **Save and Go Back**, then **Done**. This creates you as a user in AWS.
+1. In the Okta Admin Console, open **Applications → Applications → AWS IAM Identity Center**, then **Assignments → Assign → Assign to People**. Choose your own Okta user, then **Save and Go Back**, then **Done**. This creates you as a user in AWS.
 2. Open **Push Groups → Push Groups → Find groups by name**. Enter `aws-admin`, keep **Push group memberships immediately** ticked, and save. This creates the group in AWS, with you in it.
 
 **Check it worked:** the group's status in Okta says **Active**.
@@ -373,15 +380,38 @@ New rules are inactive. For each one, choose **Actions → Activate**.
 
 ### Step 11: Send the people and groups to AWS
 
-1. In the Okta app: **Assignments → Assign → Assign to Groups**. Choose `iam-lab-managed`, leave the extra fields empty, **Save and Go Back**, **Done**.
-2. In AWS, open **IAM Identity Center → Users**. Wait until the six lab people appear.
-3. In the Okta app: **Push Groups → Find groups by name**. Push `aws-readonly`, then `aws-poweruser`.
+You'll go to Okta, then AWS, then Okta, then AWS.
+
+#### 11.1 In Okta: send the people
+
+1. In the Okta Admin Console, open **Applications → Applications → AWS IAM Identity Center**.
+2. On the **Assignments** tab, choose **Assign → Assign to Groups**.
+3. Next to `iam-lab-managed`, choose **Assign**. Leave any extra fields empty, then choose **Save and Go Back**, then **Done**.
+
+#### 11.2 In AWS: check that the people arrived
+
+In the AWS console, open **IAM Identity Center → Users**. Wait until the six lab people appear, and refresh the page if you need to. Kai isn't one of them, because that account is deactivated.
+
+**Check it worked:** you see Blake, both Omars, Samir, Ximena and Grace. Don't go on until you do, or the groups may arrive without their members.
+
+#### 11.3 In Okta: send the groups
+
+1. Go back to **Applications → Applications → AWS IAM Identity Center** in the Okta Admin Console, and open the **Push Groups** tab.
+2. Choose **Push Groups → Find groups by name**, and enter `aws-readonly`:
 
    ![Okta Push groups by name: aws-readonly, No match found, Create Group](images/okta-push-group.png)
 
-   ***No match found** isn't an error. AWS doesn't have this group yet, so Okta offers to create it. Keep **Create Group** and save.*
+   ***No match found** isn't an error. AWS doesn't have this group yet, so Okta offers to create it. Keep **Create Group**.*
+3. Choose **Save**.
+4. Do the same for `aws-poweruser`.
 
-**Check it worked:** both groups say **Active** in Okta. In AWS, **Groups → aws-readonly** lists three people and `aws-poweruser` lists one.
+**Check it worked:** the **Push Groups** tab shows `aws-admin`, `aws-readonly` and `aws-poweruser`, all **Active**.
+
+#### 11.4 In AWS: check that the groups arrived
+
+In the AWS console, open **IAM Identity Center → Groups**.
+
+**Check it worked:** `aws-readonly` has three members and `aws-poweruser` has one.
 
 > **Why assign one group and push different ones?** Okta doesn't support using [the same group for both](https://help.okta.com/en-us/content/topics/users-groups-profiles/app-assignments-group-push.htm). Assigning creates the **person** in AWS. Pushing creates the **group** and its members.
 >
@@ -526,7 +556,7 @@ Start with one question: **can the person not sign in, or can they sign in but s
 | # | What you see | Likely cause | Fix |
 |---|--------------|--------------|-----|
 | 1 | AWS says an unexpected error occurred, after a good Okta sign-in | The username in the SAML message isn't exactly a username in AWS, or the ACS URL is wrong | Compare the person's Okta username with **IAM Identity Center → Users**. Check that the username format is **Okta username** and paste the ACS URL again (Step 5) |
-| 2 | Okta says the person isn't assigned, or there's no AWS tile | They aren't assigned to the app | Check **Assignments** in the app, and that the person is in `iam-lab-managed` |
+| 2 | Okta says the person isn't assigned, or there's no AWS tile | They aren't assigned to the app | Check **Assignments** in the AWS app in Okta, and that the person is in `iam-lab-managed` |
 | 3 | Sign-in works, but the portal shows no accounts | The group didn't arrive, or has no permission set | Run `check_access.py`. Missing the group: check **Push Groups**. Missing only the permission set: redo Step 12 |
 | 4 | Okta's **Dashboard → Tasks** shows a failed AWS provisioning task | The display name is missing, or the username or email is already used in AWS | Fix the profile (Step 3) or the duplicate email (Step 2), then **Retry Selected** |
 | 5 | Nothing reaches AWS any more, and **Test API Credentials** fails | The SCIM token expired or was deleted | Generate a new one in **IAM Identity Center → Settings → Automatic provisioning**, paste it into Okta, then delete the old one |
@@ -563,7 +593,7 @@ To remove it, in this order:
 1. **AWS:** switch the identity source back, as described above. Sign in with your old user and check that it works **before** you go on.
 2. **AWS:** in **AWS accounts**, remove the `aws-admin`, `aws-readonly` and `aws-poweruser` assignments. Then delete the `ReadOnlyAccess` and `LabPowerUser` permission sets.
 3. **AWS:** in **Settings**, disable automatic provisioning and delete its access token.
-4. **Okta:** deactivate and delete the two group rules, then the AWS app, then the three `aws-` groups.
+4. **Okta:** deactivate and delete the two group rules, then the AWS app in Okta, then the three `aws-` groups.
 5. **AWS:** delete the users and groups that came from Okta.
 6. **Okta people:** see Project 1's [Cleanup](../01-okta-lifecycle/README.md#cleanup).
 
