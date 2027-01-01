@@ -145,6 +145,16 @@ HR doesn't manage **your** account, so check it by hand: **Directory → People 
 
 ## Part B: Connect Okta and AWS
 
+**First, who is who.** "Account" means several different things in this part, so here's what each one is for:
+
+| Name | What it is | What you use it for |
+|------|------------|---------------------|
+| **Your own Okta user** | You, as you sign in to the Okta Admin Console | Your everyday way into AWS from Step 8 on |
+| **Your old AWS user** | The admin user from lab setup 1.3 | Nothing after Step 5, unless you switch back |
+| **The root user** | The email that owns the AWS account | Emergencies only. It has its own sign-in page and never goes through Okta |
+| **The AWS account** | The place you get into. It has a name and a 12-digit number | You can't sign in **as** it. You click on it after you've signed in |
+| **The automation account** | `svc-iam-automation`, which runs the Project 1 script | Never for AWS |
+
 You'll go back and forth between two browser tabs. Sign in to the Okta Admin Console as **yourself**, not the automation account.
 
 ### Step 4: Add the AWS app in Okta
@@ -233,25 +243,43 @@ Open `aws-admin` and assign **your own account** to it. Leave the other two empt
 
 ### Step 8: Get your own admin access working first
 
-Nothing here is for the root user. You're giving **your own Okta user** (the one you use for the Admin Console) administrator access **to** your AWS account.
+You're giving **your own Okta user** administrator access **to** your AWS account. Nothing here is for the root user.
 
-1. In the Okta app, open **Assignments → Assign → Assign to People**. Choose **your own Okta user**, then **Save and Go Back**, then **Done**.
-2. Open **Push Groups → Push Groups → Find groups by name**. Enter `aws-admin`, keep **Push group memberships immediately** ticked, and save.
-3. Wait for its status to say **Active**.
-4. In your open AWS window: **IAM Identity Center → AWS accounts**. Tick the AWS account (it's listed by its name and 12-digit number), then **Assign users or groups**. On the **Groups** tab choose `aws-admin`, then **Next**, tick `AdministratorAccess`, **Next**, **Submit**.
+#### 8.1 In Okta: send yourself and the group to AWS
 
-If your AWS window has expired, sign in as the root user for part 4 only, then sign out of root.
+1. Open the AWS app, then **Assignments → Assign → Assign to People**. Choose your own Okta user, then **Save and Go Back**, then **Done**. This creates you as a user in AWS.
+2. Open **Push Groups → Push Groups → Find groups by name**. Enter `aws-admin`, keep **Push group memberships immediately** ticked, and save. This creates the group in AWS, with you in it.
 
-Now test it **without closing your old window**:
+**Check it worked:** the group's status in Okta says **Active**.
 
-5. Open a private browser window and go to your AWS access portal URL. It should send you to Okta. Sign in with your own Okta user:
+#### 8.2 In AWS: give the group administrator access
+
+Use the AWS window you kept open. If it has expired, sign in as the **root user** for this part only, and sign out of root afterwards.
+
+1. Check that the Region at the top right is yours, then open **IAM Identity Center → AWS accounts**.
+2. Tick the AWS account. It's listed by its name and 12-digit number. Then choose **Assign users or groups**.
+3. On the **Groups** tab, choose `aws-admin`, then **Next**.
+4. Tick `AdministratorAccess`, then **Next**, then **Submit**.
+
+**Check it worked:** AWS says the account was reprovisioned, or updated, without an error.
+
+#### 8.3 Test your new sign-in
+
+Keep the old window open. In a **private** browser window:
+
+1. Go to your AWS access portal URL. It sends you to Okta:
 
    ![Okta sign-in page with the heading Connecting to AWS](images/okta-sign-in-to-aws.png)
 
    *The AWS portal address now leads to Okta. That's the SAML connection working.*
-6. Open the AWS account, then **AdministratorAccess**.
+2. Sign in with **your own Okta username**, not your old AWS user.
+3. Click the AWS account, then **AdministratorAccess**.
 
-Then move the CLI over to your new sign-in. Approve the code **in that private window**, so it uses your Okta sign-in and not the old one:
+**Check it worked:** the AWS console opens.
+
+#### 8.4 Move the AWS CLI to your new sign-in
+
+Run this on the VM. Approve the code **in the private window from 8.3**, so it uses your Okta sign-in and not the old one:
 
 ```bash
 aws sso logout
@@ -259,7 +287,9 @@ aws sso login --profile "$AWS_PROFILE" --use-device-code
 aws sts get-caller-identity
 ```
 
-**Check it worked:** the console opens in the private window, and the `Arn` in the last command ends with your **Okta username**. Only now is it safe to close the old window.
+If `$AWS_PROFILE` is empty because this is a new terminal, load your settings again first (Step 1).
+
+**Check it worked:** the `Arn` in the last command ends with your **Okta username**. Only now is it safe to close the old window.
 
 > **If this doesn't work, stop here.** Use your old window to look at [Troubleshooting](#troubleshooting), or [go back](#go-back-if-something-goes-wrong).
 
