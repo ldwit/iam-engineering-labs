@@ -1,6 +1,6 @@
 # Project 2: Okta SSO and SCIM provisioning into AWS IAM Identity Center
 
-**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 8 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
+**Status:** 🛠️ in progress. The guide is written from the current Okta and AWS docs, and the HR files and checker were tested on simulators. Steps 1 to 9 have been run on a real tenant and AWS account. The later steps haven't yet, so some screens may differ. Screenshots are added as it's run.
 **Time:** ~6 hours
 **Cost:** $0. IAM Identity Center has no charge.
 **Primers needed:** [IAM core concepts, AWS basics](../docs/primers/README.md)
@@ -328,6 +328,10 @@ In AWS: **IAM Identity Center → Permission sets → Create permission set**.
 4. Name it `LabPowerUser`, keep **1 hour**, and create it.
 
 **Check it worked:** the list shows `AdministratorAccess`, `ReadOnlyAccess` and `LabPowerUser`.
+
+![AWS permission sets: ReadOnlyAccess and LabPowerUser not provisioned, AdministratorAccess provisioned](images/aws-permission-sets.png)
+
+*From a real account, with the IDs hidden. **Not provisioned** is normal: nobody has the two new ones until Step 12.*
 
 > **Why the extra policy?** `PowerUserAccess` sounds safe because it leaves out IAM. But [the policy](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/PowerUserAccess.html) allows everything except `iam`, `organizations` and `account`, and IAM Identity Center is none of those. In this account, a power user could try to add themselves to `aws-admin`. A **Deny** always beats an Allow, so this closes the gap. Always read a policy instead of trusting its name.
 
