@@ -365,6 +365,8 @@ If the basic condition doesn't offer groups, choose **Use Okta Expression Langua
 
 New rules are inactive. For each one, choose **Actions → Activate**.
 
+![Okta Rules tab with both rules Active](images/okta-rules-active.png)
+
 **Check it worked:** after a minute, `aws-readonly` has Samir, Ximena and Grace, and `aws-poweruser` has Omar Ibrahim.
 
 > **Never remove someone from these groups by hand.** Okta remembers it by adding them to the rule's exceptions, so the rule skips them from then on. Change the department instead.
